@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Masuk Mahasiswa — Portal UKM Kampus</title>
     @include('partials.styles')
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
 <body>
     <main class="login-split">
@@ -80,7 +81,7 @@
                             Badminton &amp; Futsal
                         </div>
                         <div style="font-size:0.83rem;color:rgba(226,232,240,0.92);line-height:1.45;" id="spotDesc">
-                            Pembinaan bakat olahraga mahasiswa dan kompetisi antar perguruan tinggi.
+                            Pembinaan bakat olahraga mahasiswa, latihan rutin, dan kompetisi antar perguruan tinggi.
                         </div>
                     </div>
                 </div>
@@ -94,7 +95,7 @@
             </div>
         </section>
 
-        <!-- Sisi Kanan: Form Login Non-Kaku & Tipografi Modern -->
+        <!-- Sisi Kanan: Form Login Non-Kaku & Google reCAPTCHA -->
         <section class="login-panel">
             <div class="login-box">
                 <span class="login-eyebrow">Portal Mahasiswa</span>
@@ -127,7 +128,7 @@
                                 id="npm"
                                 name="npm"
                                 class="input-soft"
-                                placeholder="Contoh: 2410110042"
+                                placeholder="Contoh: 11523026"
                                 autocomplete="username"
                                 required
                             >
@@ -166,45 +167,49 @@
                             </span>
                             <select id="prodi_id" name="prodi_id" class="input-soft" required>
                                 <option value="">Pilih program studi</option>
+                                @if (!empty($prodiList) && count($prodiList) > 0)
+                                    @foreach ($prodiList as $p)
+                                        <option value="{{ $p->id }}">{{ $p->nama_prodi }}</option>
+                                    @endforeach
+                                @endif
                             </select>
                         </div>
                     </div>
 
-                    <div class="login-field-group">
-                        <label for="captcha_input" class="login-label">Kode Keamanan</label>
-                        <div class="captcha-surface">
-                            <canvas id="captchaCanvas" class="captcha-canvas" width="158" height="42" aria-label="Gambar kode CAPTCHA"></canvas>
-                            <button type="button" id="btnRefreshCaptcha" class="btn-captcha-refresh" title="Muat ulang CAPTCHA" aria-label="Muat ulang CAPTCHA">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <polyline points="23 4 23 10 17 10"></polyline>
-                                    <polyline points="1 20 1 14 7 14"></polyline>
-                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                                </svg>
-                                <span>Muat Ulang</span>
-                            </button>
-                        </div>
+                    <div class="login-field-group" id="kelasFieldGroup" style="display:none;">
+                        <label for="kelas" class="login-label">Kelas</label>
                         <div class="input-soft-wrap">
                             <span class="input-soft-icon" aria-hidden="true">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <rect x="3" y="11" width="18" height="11" rx="3"></rect>
-                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                                 </svg>
                             </span>
                             <input
                                 type="text"
-                                id="captcha_input"
-                                name="captcha_input"
+                                id="kelas"
+                                name="kelas"
                                 class="input-soft"
-                                placeholder="Ketik 6 karakter pada gambar"
-                                autocomplete="off"
-                                maxlength="6"
-                                required
+                                placeholder="Terisi otomatis"
+                                readonly
                             >
                         </div>
                     </div>
 
+                    <div class="login-field-group">
+                        <label class="login-label">Verifikasi Keamanan (reCAPTCHA)</label>
+                        <div style="background:#f1f5f9;border-radius:13px;padding:10px 12px;display:flex;justify-content:center;overflow-x:auto;">
+                            <div class="g-recaptcha" data-sitekey="{{ $recaptchaSiteKey }}"></div>
+                        </div>
+                        @if (empty($recaptchaSiteKey))
+                            <div class="form-hint" style="margin-top:6px;color:#b91c1c;">
+                                <code>RECAPTCHA_SITE_KEY</code> belum diatur di file <code>.env</code>.
+                            </div>
+                        @endif
+                    </div>
+
                     <button type="submit" id="btnSubmitLogin" class="btn-login-submit">
-                        <span>Masuk ke Portal</span>
+                        <span id="btnLoginLabel">Masuk ke Portal</span>
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                             <polyline points="12 5 19 12 12 19"></polyline>
@@ -213,7 +218,7 @@
                 </form>
 
                 <div class="login-demo-row">
-                    <span>Akun demo:</span>
+                    <span>Data uji mahasiswa:</span>
                     <div id="demoAccountList" class="login-demo-links"></div>
                 </div>
             </div>
@@ -288,26 +293,105 @@
                 setSpotlight(spotIndex + 1);
             }, 3800);
 
-            // Form Login & CAPTCHA
+            // Form Login, Autofill Lookup & Google reCAPTCHA
+            const npmInput = document.getElementById('npm');
+            const namaInput = document.getElementById('nama');
             const prodiSelect = document.getElementById('prodi_id');
-            const captchaCanvas = document.getElementById('captchaCanvas');
-            const captchaInput = document.getElementById('captcha_input');
-            const btnRefreshCaptcha = document.getElementById('btnRefreshCaptcha');
+            const kelasGroup = document.getElementById('kelasFieldGroup');
+            const kelasInput = document.getElementById('kelas');
             const loginForm = document.getElementById('loginForm');
             const errorBox = document.getElementById('loginErrorBox');
             const errorText = document.getElementById('loginErrorText');
             const demoAccountList = document.getElementById('demoAccountList');
+            const btnSubmit = document.getElementById('btnSubmitLogin');
+            const btnLoginLabel = document.getElementById('btnLoginLabel');
 
-            let currentCaptcha = '';
+            let npmTimer = null;
+            let namaTimer = null;
+            let isAutofilling = false;
 
-            const prodiList = window.UkmApi.getProdiList();
-            prodiList.forEach((p) => {
-                const opt = document.createElement('option');
-                opt.value = String(p.id);
-                opt.textContent = p.nama_prodi;
-                prodiSelect.appendChild(opt);
+            function selectProdiByStudent(student) {
+                const matchedOpt = Array.from(prodiSelect.options).find(
+                    (opt) => (student.nama_prodi && opt.textContent.trim().toLowerCase() === student.nama_prodi.toLowerCase())
+                        || opt.value === String(student.prodi_id)
+                );
+                if (matchedOpt) {
+                    prodiSelect.value = matchedOpt.value;
+                }
+            }
+
+            // 1) Jika memasukkan NPM -> Nama dan Prodi muncul otomatis
+            async function handleNpmLookup() {
+                if (isAutofilling) return;
+                const val = npmInput.value.trim();
+                if (val.length < 4) return;
+                try {
+                    const student = await window.UkmApi.lookupMahasiswa({ npm: val });
+                    if (!student) return;
+                    isAutofilling = true;
+                    namaInput.value = student.nama;
+                    selectProdiByStudent(student);
+                    kelasInput.value = '';
+                    kelasGroup.style.display = 'none';
+                    isAutofilling = false;
+                } catch (e) {
+                    isAutofilling = false;
+                }
+            }
+
+            // 2) Jika memasukkan Nama -> NPM dan Kelas muncul otomatis
+            async function handleNamaLookup() {
+                if (isAutofilling) return;
+                const val = namaInput.value.trim();
+                if (val.length < 3) return;
+                try {
+                    const student = await window.UkmApi.lookupMahasiswa({ nama: val });
+                    if (!student) return;
+                    isAutofilling = true;
+                    npmInput.value = student.npm;
+                    kelasInput.value = student.kelas || '-';
+                    kelasGroup.style.display = 'block';
+                    isAutofilling = false;
+                } catch (e) {
+                    isAutofilling = false;
+                }
+            }
+
+            npmInput.addEventListener('input', () => {
+                clearTimeout(npmTimer);
+                npmTimer = setTimeout(handleNpmLookup, 260);
+            });
+            npmInput.addEventListener('blur', handleNpmLookup);
+
+            namaInput.addEventListener('input', () => {
+                clearTimeout(namaTimer);
+                namaTimer = setTimeout(handleNamaLookup, 260);
+            });
+            namaInput.addEventListener('blur', handleNamaLookup);
+
+            // 3) Jika memilih Prodi -> Nama dan NPM tidak otomatis dimunculkan
+            prodiSelect.addEventListener('change', () => {
+                // Tidak melakukan lookup mahasiswa berdasarkan prodi
             });
 
+            // Sinkronkan prodi dari API jika dropdown belum terisi
+            async function ensureProdiOptions() {
+                if (prodiSelect.options.length > 1) return;
+                try {
+                    const list = await window.UkmApi.getProdiList();
+                    list.forEach((p) => {
+                        const opt = document.createElement('option');
+                        opt.value = String(p.id);
+                        opt.textContent = p.nama_prodi;
+                        prodiSelect.appendChild(opt);
+                    });
+                } catch (e) {
+                    // ignore
+                }
+            }
+            ensureProdiOptions();
+
+            // Tautan cepat isi NPM uji coba agar autofill langsung terlihat
             const demoAccounts = window.UkmApi.getDemoAccounts();
             demoAccounts.forEach((acc) => {
                 const btn = document.createElement('button');
@@ -316,63 +400,11 @@
                 btn.textContent = acc.nama.split(' ')[0];
                 btn.title = `${acc.nama} (${acc.npm} - ${acc.nama_prodi})`;
                 btn.addEventListener('click', () => {
-                    document.getElementById('npm').value = acc.npm;
-                    document.getElementById('nama').value = acc.nama;
-                    prodiSelect.value = String(acc.prodi_id);
-                    captchaInput.focus();
+                    npmInput.value = acc.npm;
+                    handleNpmLookup();
                 });
                 demoAccountList.appendChild(btn);
             });
-
-            function generateCaptchaCode() {
-                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-                let code = '';
-                for (let i = 0; i < 6; i++) {
-                    code += chars.charAt(Math.floor(Math.random() * chars.length));
-                }
-                return code;
-            }
-
-            function drawCaptcha() {
-                currentCaptcha = generateCaptchaCode();
-                const ctx = captchaCanvas.getContext('2d');
-                const w = captchaCanvas.width;
-                const h = captchaCanvas.height;
-
-                ctx.clearRect(0, 0, w, h);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, w, h);
-
-                for (let i = 0; i < 5; i++) {
-                    ctx.strokeStyle = `rgba(15, 41, 66, ${0.12 + Math.random() * 0.14})`;
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.moveTo(Math.random() * w, Math.random() * h);
-                    ctx.lineTo(Math.random() * w, Math.random() * h);
-                    ctx.stroke();
-                }
-
-                for (let i = 0; i < 18; i++) {
-                    ctx.fillStyle = 'rgba(37, 99, 235, 0.2)';
-                    ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
-                }
-
-                ctx.textBaseline = 'middle';
-                const startX = 16;
-                const stepX = 22;
-                for (let i = 0; i < currentCaptcha.length; i++) {
-                    ctx.save();
-                    const x = startX + i * stepX;
-                    const y = h / 2 + (Math.random() * 6 - 3);
-                    const angle = (Math.random() - 0.5) * 0.26;
-                    ctx.translate(x, y);
-                    ctx.rotate(angle);
-                    ctx.font = '700 19px "Plus Jakarta Sans", Consolas, monospace';
-                    ctx.fillStyle = i % 2 === 0 ? '#0f2942' : '#1d4ed8';
-                    ctx.fillText(currentCaptcha[i], 0, 0);
-                    ctx.restore();
-                }
-            }
 
             function showLoginError(message) {
                 errorText.textContent = message;
@@ -383,11 +415,11 @@
                 errorBox.style.display = 'none';
             }
 
-            btnRefreshCaptcha.addEventListener('click', () => {
-                drawCaptcha();
-                captchaInput.value = '';
-                captchaInput.focus();
-            });
+            function resetRecaptcha() {
+                if (window.grecaptcha && typeof window.grecaptcha.reset === 'function') {
+                    window.grecaptcha.reset();
+                }
+            }
 
             loginForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
@@ -396,32 +428,45 @@
                 const npm = document.getElementById('npm').value.trim();
                 const nama = document.getElementById('nama').value.trim();
                 const prodi_id = prodiSelect.value;
-                const captcha_input = captchaInput.value.trim();
+                const selectedOption = prodiSelect.options[prodiSelect.selectedIndex];
+                const prodi = selectedOption ? selectedOption.textContent.trim() : '';
+
+                let captcha_token = '';
+                if (window.grecaptcha && typeof window.grecaptcha.getResponse === 'function') {
+                    captcha_token = window.grecaptcha.getResponse();
+                }
+
+                if (!captcha_token) {
+                    showLoginError('Silakan selesaikan verifikasi reCAPTCHA terlebih dahulu.');
+                    return;
+                }
 
                 if (!npm || !nama || !prodi_id) {
                     showLoginError('Data tidak cocok');
-                    drawCaptcha();
-                    captchaInput.value = '';
+                    resetRecaptcha();
                     return;
                 }
+
+                btnSubmit.disabled = true;
+                btnLoginLabel.textContent = 'Memverifikasi...';
 
                 try {
                     await window.UkmApi.login({
                         npm,
                         nama,
-                        prodi_id,
-                        captcha_input,
-                        captcha_expected: currentCaptcha
+                        prodi_id: Number(prodi_id),
+                        prodi,
+                        captcha_token
                     });
                     window.location.href = "{{ url('/ukm') }}";
                 } catch (err) {
                     showLoginError(err.message || 'Data tidak cocok');
-                    drawCaptcha();
-                    captchaInput.value = '';
+                    resetRecaptcha();
+                } finally {
+                    btnSubmit.disabled = false;
+                    btnLoginLabel.textContent = 'Masuk ke Portal';
                 }
             });
-
-            drawCaptcha();
         })();
     </script>
 </body>

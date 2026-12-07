@@ -40,20 +40,20 @@
     <!-- Daftar Pendaftaran -->
     <div id="myRegList" class="reg-list"></div>
 
-    <!-- Panel Demo Keputusan Pengurus (untuk pengujian alur frontend sebelum backend jadi) -->
+    <!-- Panel Pengujian Keputusan Pengurus (API PATCH /api/pendaftaran/{id}/keputusan) -->
     <section class="demo-panel" id="demoPengurusPanel">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <div>
                 <div style="font-size:0.86rem;font-weight:700;color:var(--navy-900);">
-                    Simulasi API Keputusan Pengurus (Mode Demo Frontend)
+                    Simulasi Keputusan Pengurus (API Pengujian)
                 </div>
                 <div style="font-size:0.8rem;color:var(--text-secondary);">
-                    Mensimulasikan <code>PATCH /pendaftaran/{id}/keputusan</code> agar perubahan status ke <strong>diterima/ditolak</strong> dan fitur <strong>Unduh Surat Keterangan</strong> dapat langsung diuji.
+                    Memanggil <code>PATCH /api/pendaftaran/{id}/keputusan</code> untuk menguji perubahan status ke <strong>diterima/ditolak</strong> dan fitur <strong>Unduh Surat Keterangan</strong>.
                 </div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" id="btnToggleDemoBody" class="btn btn-outline btn-sm">Tampilkan Simulasi</button>
-                <button type="button" id="btnResetDemoData" class="btn btn-danger-outline btn-sm">Reset Data Demo</button>
+                <button type="button" id="btnResetDemoData" class="btn btn-outline btn-sm">Muat Ulang Data</button>
             </div>
         </div>
         <div id="demoPengurusBody" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border-color);"></div>
@@ -362,8 +362,10 @@
     });
 
     btnResetDemoData.addEventListener('click', () => {
-        window.UkmApi.resetDemoData();
-        window.showFlash('success', 'Data demo frontend berhasil dikembalikan ke kondisi awal.');
+        if (window.APP_CONFIG.useMockApi) {
+            window.UkmApi.resetDemoData();
+        }
+        window.showFlash('success', 'Daftar pendaftaran berhasil dimuat ulang dari server.');
         loadMyRegistrations();
     });
 

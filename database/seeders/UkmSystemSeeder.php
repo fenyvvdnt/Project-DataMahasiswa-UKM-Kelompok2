@@ -50,106 +50,108 @@ class UkmSystemSeeder extends Seeder
             ],
         ]);
 
-        DB::table('ukm')->insertOrIgnore([
+        $ukmList = [
             [
                 'nama_ukm' => 'Badminton',
                 'kategori' => 'Olahraga',
                 'jenis' => 'UKM',
                 'deskripsi' => 'Unit kegiatan mahasiswa bidang bulutangkis dan turnamen internal/eksternal.',
-                'pembina' => 'Drs. Hendra Wijaya',
+                'pembina' => 'Rajib Ghaniy, S.Kom, M.Kom (Kepala Prodi Teknologi Informasi)',
                 'kuota' => 30,
                 'status_aktif' => 1,
-                'created_at' => $now,
-                'updated_at' => $now,
             ],
             [
                 'nama_ukm' => 'Futsal',
                 'kategori' => 'Olahraga',
                 'jenis' => 'UKM',
                 'deskripsi' => 'Unit kegiatan mahasiswa cabang olahraga futsal putra dan putri.',
-                'pembina' => 'M. Fajar, M.Pd.',
+                'pembina' => 'Derman Janer Lubis, S.Kom, M.Kom (Dosen Tetap Sistem Informasi)',
                 'kuota' => 25,
                 'status_aktif' => 1,
-                'created_at' => $now,
-                'updated_at' => $now,
             ],
             [
                 'nama_ukm' => 'Paduan Suara',
                 'kategori' => 'Seni',
                 'jenis' => 'UKM',
                 'deskripsi' => 'Wadah pengembangan vokal grup dan paduan suara kampus.',
-                'pembina' => 'Dra. Ratna Sari',
+                'pembina' => 'Lis Utari, SE., M.Kom (Dosen Tetap Teknik Informatika)',
                 'kuota' => 35,
                 'status_aktif' => 1,
-                'created_at' => $now,
-                'updated_at' => $now,
             ],
             [
                 'nama_ukm' => 'Musik',
                 'kategori' => 'Seni',
                 'jenis' => 'UKM',
                 'deskripsi' => 'Unit kegiatan mahasiswa untuk latihan band, akustik, dan produksi musik.',
-                'pembina' => 'Andi Saputra, S.Sn.',
+                'pembina' => 'Julio Warmansyah, S.Kom, MSSI (Dosen Tetap Sistem Informasi)',
                 'kuota' => 30,
                 'status_aktif' => 1,
-                'created_at' => $now,
-                'updated_at' => $now,
             ],
             [
                 'nama_ukm' => 'Seni Tari',
                 'kategori' => 'Seni',
                 'jenis' => 'UKM',
                 'deskripsi' => 'Pelestarian tari tradisional dan eksplorasi tari kreasi modern.',
-                'pembina' => 'Dewi Kusuma, M.Sn.',
+                'pembina' => 'Irmayansyah, S.Kom, M.Kom (Dosen Tetap Sistem Informasi)',
                 'kuota' => 25,
                 'status_aktif' => 1,
-                'created_at' => $now,
-                'updated_at' => $now,
             ],
             [
                 'nama_ukm' => 'Tax Center',
                 'kategori' => 'Keilmuan',
                 'jenis' => 'UKM',
                 'deskripsi' => 'Pusat studi perpajakan, pelatihan brevet, dan edukasi wajib pajak.',
-                'pembina' => 'Dr. Bambang Setiawan, Ak.',
+                'pembina' => 'Dadang Junaedi, S.E, M.M (Dosen Tetap Manajemen)',
                 'kuota' => 40,
                 'status_aktif' => 1,
-                'created_at' => $now,
-                'updated_at' => $now,
             ],
             [
                 'nama_ukm' => 'BKMI',
                 'kategori' => 'Keilmuan',
                 'jenis' => 'UKM',
                 'deskripsi' => 'Badan Kerohanian Mahasiswa Islam dan kajian keilmuan kampus.',
-                'pembina' => 'Ust. Ahmad Fauzi, M.Ag.',
+                'pembina' => 'R. Joko Sarjonoko, S.Kom, MSSI (Dosen Tetap Sistem Informasi)',
                 'kuota' => 50,
                 'status_aktif' => 1,
-                'created_at' => $now,
-                'updated_at' => $now,
             ],
             [
                 'nama_ukm' => 'Bimapala',
                 'kategori' => 'Alam',
                 'jenis' => 'UKM',
                 'deskripsi' => 'Unit kegiatan pecinta alam, pendakian gunung, dan konservasi lingkungan.',
-                'pembina' => 'Ir. Rudi Hartono',
+                'pembina' => 'Rajib Ghaniy, S.Kom, M.Kom (Kepala Prodi Teknologi Informasi)',
                 'kuota' => 20,
                 'status_aktif' => 1,
-                'created_at' => $now,
-                'updated_at' => $now,
             ],
             [
                 'nama_ukm' => 'BEM',
                 'kategori' => 'Lembaga',
                 'jenis' => 'Lembaga',
                 'deskripsi' => 'Badan Eksekutif Mahasiswa sebagai lembaga eksekutif kemahasiswaan.',
-                'pembina' => 'Wakil Rektor Bidang Kemahasiswaan',
+                'pembina' => 'Leny Tritanto Ningrum, S.Kom, M.Kom (Dekan Fakultas Komputer)',
                 'kuota' => 45,
                 'status_aktif' => 1,
-                'created_at' => $now,
-                'updated_at' => $now,
             ],
-        ]);
+        ];
+
+        foreach ($ukmList as $ukm) {
+            $existing = DB::table('ukm')->where('nama_ukm', $ukm['nama_ukm'])->first();
+            if ($existing) {
+                DB::table('ukm')->where('id', $existing->id)->update([
+                    'kategori' => $ukm['kategori'],
+                    'jenis' => $ukm['jenis'],
+                    'deskripsi' => $ukm['deskripsi'],
+                    'pembina' => $ukm['pembina'],
+                    'kuota' => $ukm['kuota'],
+                    'status_aktif' => $ukm['status_aktif'],
+                    'updated_at' => $now,
+                ]);
+            } else {
+                DB::table('ukm')->insert(array_merge($ukm, [
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]));
+            }
+        }
     }
 }

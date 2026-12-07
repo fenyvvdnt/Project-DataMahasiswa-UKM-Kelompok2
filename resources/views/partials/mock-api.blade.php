@@ -1,14 +1,14 @@
 <script>
 (function () {
-    const STORAGE_KEY = 'sim_ukm_mock_db_v2';
-    const SESSION_KEY = 'sim_ukm_session_v1';
+    const STORAGE_KEY = 'sim_ukm_mock_db_v3';
+    const SESSION_KEY = 'sim_ukm_session_v2';
     const FLASH_KEY = 'sim_ukm_flash_v1';
     const PERIODE_AKTIF = '2026/2027';
 
-    // Ubah ke false saat endpoint Backend Laravel sudah siap digunakan
+    // Terhubung langsung ke Backend API Laravel (/api/*)
     window.APP_CONFIG = {
-        useMockApi: true,
-        apiBaseUrl: '',
+        useMockApi: false,
+        apiBaseUrl: "{{ url('/api') }}",
         periodeAktif: PERIODE_AKTIF,
         maxUkm: 3,
         maxLembaga: 1
@@ -17,16 +17,14 @@
     const INITIAL_PRODI = [
         { id: 1, nama_prodi: 'Sistem Informasi' },
         { id: 2, nama_prodi: 'Teknik Informatika' },
-        { id: 3, nama_prodi: 'Manajemen' },
-        { id: 4, nama_prodi: 'Teknologi Informasi' },
-        { id: 5, nama_prodi: 'Akuntansi' },
-        { id: 6, nama_prodi: 'Ilmu Komunikasi' }
+        { id: 3, nama_prodi: 'Akuntansi' },
+        { id: 4, nama_prodi: 'Manajemen' }
     ];
 
     const INITIAL_MAHASISWA = [
-        { npm: '2410110042', nama: 'Raka Pratama', prodi_id: 1, kelas: 'SI-4A', email: 'raka.pratama@kampus.ac.id' },
-        { npm: '2410110088', nama: 'Siti Aminah', prodi_id: 2, kelas: 'TI-4B', email: 'siti.aminah@kampus.ac.id' },
-        { npm: '2410110105', nama: 'Budi Santoso', prodi_id: 3, kelas: 'MN-4A', email: 'budi.santoso@kampus.ac.id' }
+        { npm: '11523026', nama: 'Tesa Sulistia', prodi_id: 2, nama_prodi: 'Teknik Informatika', kelas: 'TI-A', email: 'tesul@example.ac.id' },
+        { npm: '11523029', nama: 'Feny Widianti', prodi_id: 1, nama_prodi: 'Sistem Informasi', kelas: 'SI-A', email: 'fenywidianti@example.ac.id' },
+        { npm: '11523050', nama: 'Azra Deliana Pratiwi', prodi_id: 1, nama_prodi: 'Sistem Informasi', kelas: 'SI-A', email: 'azradp@example.ac.id' }
     ];
 
     const INITIAL_UKM = [
@@ -35,7 +33,7 @@
             nama_ukm: 'Badminton',
             kategori: 'Olahraga',
             jenis: 'UKM',
-            deskripsi: 'Unit Kegiatan Mahasiswa yang mewadahi minat dan bakat mahasiswa di bidang olahraga bulu tangkis, mulai dari latihan rutin mingguan, pembinaan teknik dasar hingga kompetisi antar perguruan tinggi.',
+            deskripsi: 'Unit kegiatan mahasiswa bidang bulutangkis dan turnamen internal/eksternal.',
             pembina: 'Rajib Ghaniy, S.Kom, M.Kom (Kepala Prodi Teknologi Informasi)',
             kuota: 30,
             status_aktif: true
@@ -45,9 +43,9 @@
             nama_ukm: 'Futsal',
             kategori: 'Olahraga',
             jenis: 'UKM',
-            deskripsi: 'Wadah pengembangan prestasi olahraga futsal kampus dengan program latihan fisik, taktik tim, sparring antar fakultas, serta kejuaraan tingkat regional dan nasional.',
+            deskripsi: 'Unit kegiatan mahasiswa cabang olahraga futsal putra dan putri.',
             pembina: 'Derman Janer Lubis, S.Kom, M.Kom (Dosen Tetap Sistem Informasi)',
-            kuota: 15,
+            kuota: 25,
             status_aktif: true
         },
         {
@@ -55,7 +53,7 @@
             nama_ukm: 'Paduan Suara',
             kategori: 'Seni',
             jenis: 'UKM',
-            deskripsi: 'Paduan Suara Mahasiswa yang bertugas mengisi acara resmi akademik seperti wisuda dan Dies Natalis, serta aktif mengikuti festival paduan suara nasional.',
+            deskripsi: 'Wadah pengembangan vokal grup dan paduan suara kampus.',
             pembina: 'Lis Utari, SE., M.Kom (Dosen Tetap Teknik Informatika)',
             kuota: 35,
             status_aktif: true
@@ -65,9 +63,9 @@
             nama_ukm: 'Musik',
             kategori: 'Seni',
             jenis: 'UKM',
-            deskripsi: 'Komunitas musisi kampus untuk berbagai genre musik, menyediakan ruang latihan studio, workshop aransemen, dan pentas seni mahasiswa tiap semester.',
+            deskripsi: 'Unit kegiatan mahasiswa untuk latihan band, akustik, dan produksi musik.',
             pembina: 'Julio Warmansyah, S.Kom, MSSI (Dosen Tetap Sistem Informasi)',
-            kuota: 25,
+            kuota: 30,
             status_aktif: true
         },
         {
@@ -75,7 +73,7 @@
             nama_ukm: 'Seni Tari',
             kategori: 'Seni',
             jenis: 'UKM',
-            deskripsi: 'Pelestarian dan kreasi seni tari tradisional maupun kontemporer Nusantara untuk pertunjukan budaya kampus dan delegasi festival seni mahasiswa.',
+            deskripsi: 'Pelestarian tari tradisional dan eksplorasi tari kreasi modern.',
             pembina: 'Irmayansyah, S.Kom, M.Kom (Dosen Tetap Sistem Informasi)',
             kuota: 25,
             status_aktif: true
@@ -85,9 +83,9 @@
             nama_ukm: 'Tax Center',
             kategori: 'Keilmuan',
             jenis: 'UKM',
-            deskripsi: 'Pusat kajian dan edukasi perpajakan mahasiswa yang bekerja sama dengan Direktorat Jenderal Pajak dalam program Relawan Pajak dan seminar perpajakan.',
+            deskripsi: 'Pusat studi perpajakan, pelatihan brevet, dan edukasi wajib pajak.',
             pembina: 'Dadang Junaedi, S.E, M.M (Dosen Tetap Manajemen)',
-            kuota: 20,
+            kuota: 40,
             status_aktif: true
         },
         {
@@ -95,9 +93,9 @@
             nama_ukm: 'BKMI',
             kategori: 'Keilmuan',
             jenis: 'UKM',
-            deskripsi: 'Badan Kegiatan Mahasiswa Islam yang menyelenggarakan kajian keilmuan, mentoring mahasiswa baru, bakti sosial, dan pengembangan karakter kepemimpinan.',
+            deskripsi: 'Badan Kerohanian Mahasiswa Islam dan kajian keilmuan kampus.',
             pembina: 'R. Joko Sarjonoko, S.Kom, MSSI (Dosen Tetap Sistem Informasi)',
-            kuota: 40,
+            kuota: 50,
             status_aktif: true
         },
         {
@@ -105,7 +103,7 @@
             nama_ukm: 'Bimapala',
             kategori: 'Alam',
             jenis: 'UKM',
-            deskripsi: 'Bina Mahasiswa Pecinta Alam yang berfokus pada kegiatan konservasi lingkungan, navigasi darat, pendakian gunung, panjat tebing, dan tanggap bencana.',
+            deskripsi: 'Unit kegiatan pecinta alam, pendakian gunung, dan konservasi lingkungan.',
             pembina: 'Rajib Ghaniy, S.Kom, M.Kom (Kepala Prodi Teknologi Informasi)',
             kuota: 20,
             status_aktif: true
@@ -115,92 +113,12 @@
             nama_ukm: 'BEM',
             kategori: 'Lembaga',
             jenis: 'Lembaga',
-            deskripsi: 'Badan Eksekutif Mahasiswa sebagai lembaga eksekutif tertinggi di tingkat perguruan tinggi yang menjalankan fungsi advokasi mahasiswa, koordinasi program kerja, dan pengabdian masyarakat.',
+            deskripsi: 'Badan Eksekutif Mahasiswa sebagai lembaga eksekutif kemahasiswaan.',
             pembina: 'Leny Tritanto Ningrum, S.Kom, M.Kom (Dekan Fakultas Komputer)',
-            kuota: 35,
+            kuota: 45,
             status_aktif: true
         }
     ];
-
-    function buildInitialPendaftaran() {
-        const rows = [
-            {
-                id: 1,
-                npm: '2410110042',
-                ukm_id: 1, // Badminton
-                periode: PERIODE_AKTIF,
-                alasan: 'Ingin mengembangkan kemampuan bermain bulu tangkis secara rutin serta memperluas relasi antar mahasiswa lintas prodi.',
-                jabatan: 'Anggota',
-                status: 'diterima',
-                tanggal_daftar: '2026-09-02 09:15:00',
-                tanggal_diputuskan: '2026-09-05 14:20:00',
-                nomor_surat: null
-            },
-            {
-                id: 2,
-                npm: '2410110042',
-                ukm_id: 6, // Tax Center
-                periode: PERIODE_AKTIF,
-                alasan: 'Tertarik mendalami literasi perpajakan dan berkontribusi sebagai relawan pajak kampus pada periode mendatang.',
-                jabatan: 'Anggota',
-                status: 'menunggu',
-                tanggal_daftar: '2026-09-10 11:30:00',
-                tanggal_diputuskan: null,
-                nomor_surat: null
-            },
-            {
-                id: 3,
-                npm: '2410110088',
-                ukm_id: 3, // Paduan Suara
-                periode: PERIODE_AKTIF,
-                alasan: 'Memiliki pengalaman paduan suara sejak SMA dan ingin berpartisipasi pada tim paduan suara wisuda kampus.',
-                jabatan: 'Anggota',
-                status: 'diterima',
-                tanggal_daftar: '2026-09-03 10:05:00',
-                tanggal_diputuskan: '2026-09-06 16:00:00',
-                nomor_surat: null
-            }
-        ];
-
-        // Isi 15 pendaftar diterima untuk Futsal (kuota 15) agar status "Penuh" langsung terlihat
-        let nextId = 100;
-        for (let i = 1; i <= 15; i++) {
-            rows.push({
-                id: nextId++,
-                npm: '241099' + String(i).padStart(4, '0'),
-                ukm_id: 2, // Futsal
-                periode: PERIODE_AKTIF,
-                alasan: 'Mengikuti seleksi anggota tim futsal kampus.',
-                jabatan: 'Anggota',
-                status: 'diterima',
-                tanggal_daftar: '2026-09-01 08:00:00',
-                tanggal_diputuskan: '2026-09-04 12:00:00',
-                nomor_surat: null
-            });
-        }
-
-        // Beberapa pendaftar diterima dari mahasiswa lain agar sisa kuota realistis
-        const sampleCounts = { 1: 11, 3: 17, 4: 10, 5: 8, 6: 6, 7: 14, 8: 7, 9: 12 };
-        Object.entries(sampleCounts).forEach(([ukmIdStr, count]) => {
-            const ukmId = Number(ukmIdStr);
-            for (let i = 1; i <= count; i++) {
-                rows.push({
-                    id: nextId++,
-                    npm: '241088' + String(ukmId) + String(i).padStart(3, '0'),
-                    ukm_id: ukmId,
-                    periode: PERIODE_AKTIF,
-                    alasan: 'Pendaftaran anggota periode aktif.',
-                    jabatan: 'Anggota',
-                    status: 'diterima',
-                    tanggal_daftar: '2026-09-01 09:00:00',
-                    tanggal_diputuskan: '2026-09-03 15:00:00',
-                    nomor_surat: null
-                });
-            }
-        });
-
-        return rows;
-    }
 
     function loadDb() {
         try {
@@ -212,13 +130,13 @@
                 }
             }
         } catch (e) {
-            // fallback to seed
+            // fallback
         }
         const seeded = {
             prodi: INITIAL_PRODI,
             mahasiswa: INITIAL_MAHASISWA,
             ukm: INITIAL_UKM,
-            pendaftaran_ukm: buildInitialPendaftaran()
+            pendaftaran_ukm: []
         };
         saveDb(seeded);
         return seeded;
@@ -268,7 +186,7 @@
         };
     }
 
-    function getSession() {
+    function getSessionRaw() {
         try {
             const raw = localStorage.getItem(SESSION_KEY);
             return raw ? JSON.parse(raw) : null;
@@ -277,8 +195,22 @@
         }
     }
 
-    function setSession(student) {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(student));
+    function getSession() {
+        const raw = getSessionRaw();
+        if (!raw) return null;
+        return raw.mahasiswa || raw;
+    }
+
+    function getAuthToken() {
+        const raw = getSessionRaw();
+        return raw && raw.token ? raw.token : null;
+    }
+
+    function setSession(mahasiswa, token = null) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+            token,
+            mahasiswa
+        }));
     }
 
     function clearSession() {
@@ -302,7 +234,7 @@
 
     function formatTanggalId(dateStr) {
         if (!dateStr) return '-';
-        const d = new Date(dateStr.replace(' ', 'T'));
+        const d = new Date(String(dateStr).replace(' ', 'T'));
         if (isNaN(d.getTime())) return dateStr;
         return d.toLocaleDateString('id-ID', {
             day: '2-digit',
@@ -316,6 +248,45 @@
         return romans[date.getMonth()] || 'XII';
     }
 
+    async function apiFetch(path, options = {}) {
+        const token = getAuthToken();
+        const headers = {
+            'Accept': 'application/json',
+            ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+            ...(options.headers || {})
+        };
+
+        const res = await fetch(`${window.APP_CONFIG.apiBaseUrl}${path}`, {
+            ...options,
+            headers
+        });
+
+        let json = {};
+        try {
+            json = await res.json();
+        } catch (e) {
+            json = {};
+        }
+
+        if (res.status === 401 && path !== '/login') {
+            clearSession();
+            window.location.replace("{{ url('/login') }}");
+            throw new Error(json.message || 'Sesi berakhir. Silakan login kembali.');
+        }
+
+        if (!res.ok) {
+            let msg = json.message || 'Terjadi kesalahan pada server.';
+            if (json.errors && typeof json.errors === 'object') {
+                const firstErr = Object.values(json.errors).flat()[0];
+                if (firstErr) msg = firstErr;
+            }
+            throw new Error(msg);
+        }
+
+        return json;
+    }
+
     window.UkmApi = {
         PERIODE_AKTIF,
 
@@ -324,17 +295,46 @@
             loadDb();
         },
 
-        getProdiList() {
+        async getProdiList() {
+            if (!window.APP_CONFIG.useMockApi) {
+                const json = await apiFetch('/prodi');
+                return json.data || [];
+            }
+            return loadDb().prodi;
+        },
+
+        // GET /api/mahasiswa/lookup?npm=... atau ?nama=...
+        async lookupMahasiswa({ npm = '', nama = '' } = {}) {
+            if (!window.APP_CONFIG.useMockApi) {
+                const params = new URLSearchParams();
+                if (npm) params.set('npm', npm);
+                if (nama) params.set('nama', nama);
+                const res = await fetch(`${window.APP_CONFIG.apiBaseUrl}/mahasiswa/lookup?${params.toString()}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) return null;
+                const json = await res.json();
+                return json.data || null;
+            }
+
             const db = loadDb();
-            return db.prodi;
+            let found = null;
+            if (npm) {
+                found = db.mahasiswa.find((m) => m.npm === String(npm).trim());
+            } else if (nama) {
+                const target = normalizeText(nama);
+                found = db.mahasiswa.find((m) => normalizeText(m.nama) === target);
+            }
+            if (!found) return null;
+            const prodiRow = db.prodi.find((p) => p.id === found.prodi_id);
+            return {
+                ...found,
+                nama_prodi: prodiRow ? prodiRow.nama_prodi : '-'
+            };
         },
 
         getDemoAccounts() {
-            const db = loadDb();
-            return db.mahasiswa.map((m) => {
-                const prodi = db.prodi.find((p) => p.id === m.prodi_id);
-                return { ...m, nama_prodi: prodi ? prodi.nama_prodi : '-' };
-            });
+            return INITIAL_MAHASISWA;
         },
 
         getSession,
@@ -343,22 +343,26 @@
         consumeFlash,
         formatTanggalId,
 
-        // POST /login
-        async login({ npm, nama, prodi_id, captcha_input, captcha_expected }) {
+        // POST /api/login
+        async login({ npm, nama, prodi_id, prodi, captcha_token }) {
             if (!window.APP_CONFIG.useMockApi) {
-                const res = await fetch(`${window.APP_CONFIG.apiBaseUrl}/login`, {
+                const json = await apiFetch('/login', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify({ npm, nama, prodi_id, token_captcha: captcha_input })
+                    body: JSON.stringify({
+                        npm,
+                        nama,
+                        prodi_id,
+                        prodi,
+                        captcha_token
+                    })
                 });
-                const json = await res.json();
-                if (!res.ok) throw new Error(json.message || 'Data tidak cocok');
-                setSession(json.mahasiswa || json.data);
+                const payload = json.data || {};
+                setSession(payload.mahasiswa || json.mahasiswa, payload.token || null);
                 return json;
             }
 
-            if (!captcha_input || normalizeText(captcha_input) !== normalizeText(captcha_expected)) {
-                throw new Error('Kode CAPTCHA tidak sesuai. Silakan coba lagi.');
+            if (!captcha_token) {
+                throw new Error('Silakan selesaikan verifikasi reCAPTCHA.');
             }
 
             const db = loadDb();
@@ -371,20 +375,32 @@
                 throw new Error('Data tidak cocok');
             }
 
-            const prodi = db.prodi.find((p) => p.id === mhs.prodi_id);
+            const prodiRow = db.prodi.find((p) => p.id === mhs.prodi_id);
             const sessionPayload = {
                 npm: mhs.npm,
                 nama: mhs.nama,
                 prodi_id: mhs.prodi_id,
-                nama_prodi: prodi ? prodi.nama_prodi : '-',
+                nama_prodi: prodiRow ? prodiRow.nama_prodi : '-',
                 kelas: mhs.kelas,
                 email: mhs.email
             };
-            setSession(sessionPayload);
-            return { message: 'Login berhasil', data: sessionPayload };
+            setSession(sessionPayload, 'mock-token');
+            return { message: 'Login berhasil', data: { mahasiswa: sessionPayload } };
         },
 
-        // GET /ukm
+        // POST /api/logout
+        async logout() {
+            if (!window.APP_CONFIG.useMockApi) {
+                try {
+                    await apiFetch('/logout', { method: 'POST' });
+                } catch (e) {
+                    // ignore
+                }
+            }
+            clearSession();
+        },
+
+        // GET /api/ukm
         async getUkmList({ kategori = 'Semua', q = '' } = {}) {
             const session = getSession();
             if (!session) throw new Error('Unauthorized');
@@ -393,11 +409,8 @@
                 const params = new URLSearchParams();
                 if (kategori && kategori !== 'Semua') params.set('kategori', kategori);
                 if (q) params.set('q', q);
-                const res = await fetch(`${window.APP_CONFIG.apiBaseUrl}/ukm?${params.toString()}`, {
-                    headers: { 'Accept': 'application/json' }
-                });
-                if (!res.ok) throw new Error('Gagal memuat daftar UKM');
-                return await res.json();
+                const queryString = params.toString();
+                return await apiFetch(`/ukm${queryString ? '?' + queryString : ''}`);
             }
 
             const db = loadDb();
@@ -427,17 +440,13 @@
             };
         },
 
-        // GET /ukm/{id}
+        // GET /api/ukm/{id}
         async getUkmDetail(ukmId) {
             const session = getSession();
             if (!session) throw new Error('Unauthorized');
 
             if (!window.APP_CONFIG.useMockApi) {
-                const res = await fetch(`${window.APP_CONFIG.apiBaseUrl}/ukm/${ukmId}`, {
-                    headers: { 'Accept': 'application/json' }
-                });
-                if (!res.ok) throw new Error('UKM tidak ditemukan');
-                return await res.json();
+                return await apiFetch(`/ukm/${ukmId}`);
             }
 
             const db = loadDb();
@@ -462,20 +471,16 @@
             };
         },
 
-        // POST /pendaftaran
+        // POST /api/pendaftaran
         async createPendaftaran({ ukm_id, alasan }) {
             const session = getSession();
             if (!session) throw new Error('Unauthorized');
 
             if (!window.APP_CONFIG.useMockApi) {
-                const res = await fetch(`${window.APP_CONFIG.apiBaseUrl}/pendaftaran`, {
+                return await apiFetch('/pendaftaran', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                     body: JSON.stringify({ ukm_id, alasan })
                 });
-                const json = await res.json();
-                if (!res.ok) throw new Error(json.message || 'Gagal mengirim pendaftaran');
-                return json;
             }
 
             const db = loadDb();
@@ -485,14 +490,9 @@
             }
 
             const cleanAlasan = String(alasan || '').trim();
-            if (!cleanAlasan) {
-                throw new Error('Alasan bergabung wajib diisi.');
-            }
-            if (cleanAlasan.length > 500) {
-                throw new Error('Alasan bergabung maksimal 500 karakter.');
-            }
+            if (!cleanAlasan) throw new Error('Alasan bergabung wajib diisi.');
+            if (cleanAlasan.length > 500) throw new Error('Alasan bergabung maksimal 500 karakter.');
 
-            // Cek unik: npm + ukm_id + periode
             const duplicate = db.pendaftaran_ukm.find(
                 (p) => p.npm === session.npm && p.ukm_id === ukm.id && p.periode === PERIODE_AKTIF
             );
@@ -500,13 +500,9 @@
                 throw new Error('Anda sudah memiliki riwayat pendaftaran pada UKM ini di periode ' + PERIODE_AKTIF + '.');
             }
 
-            // Cek kuota penuh
             const { sisa_kuota } = computeSisaKuota(db, ukm);
-            if (sisa_kuota <= 0) {
-                throw new Error('Kuota penerimaan UKM ini sudah penuh.');
-            }
+            if (sisa_kuota <= 0) throw new Error('Kuota penerimaan UKM ini sudah penuh.');
 
-            // Cek batas jumlah UKM (maks 3) dan Lembaga BEM (maks 1)
             const usage = getStudentQuotaUsage(db, session.npm);
             if (ukm.jenis === 'Lembaga' && usage.lembagaCount >= usage.maxLembaga) {
                 throw new Error('Anda sudah mencapai batas maksimal pendaftaran Lembaga (maksimal 1 pendaftaran aktif).');
@@ -535,17 +531,13 @@
             return { message: 'Pendaftaran berhasil dikirim dan sedang menunggu verifikasi.', data: newRow };
         },
 
-        // GET /pendaftaran/saya
+        // GET /api/pendaftaran/saya
         async getMyPendaftaran() {
             const session = getSession();
             if (!session) throw new Error('Unauthorized');
 
             if (!window.APP_CONFIG.useMockApi) {
-                const res = await fetch(`${window.APP_CONFIG.apiBaseUrl}/pendaftaran/saya`, {
-                    headers: { 'Accept': 'application/json' }
-                });
-                if (!res.ok) throw new Error('Gagal memuat pendaftaran saya');
-                return await res.json();
+                return await apiFetch('/pendaftaran/saya');
             }
 
             const db = loadDb();
@@ -569,29 +561,21 @@
             };
         },
 
-        // PATCH /pendaftaran/{id}/batal
+        // PATCH /api/pendaftaran/{id}/batal
         async cancelPendaftaran(pendaftaranId) {
             const session = getSession();
             if (!session) throw new Error('Unauthorized');
 
             if (!window.APP_CONFIG.useMockApi) {
-                const res = await fetch(`${window.APP_CONFIG.apiBaseUrl}/pendaftaran/${pendaftaranId}/batal`, {
-                    method: 'PATCH',
-                    headers: { 'Accept': 'application/json' }
+                return await apiFetch(`/pendaftaran/${pendaftaranId}/batal`, {
+                    method: 'PATCH'
                 });
-                const json = await res.json();
-                if (!res.ok) throw new Error(json.message || 'Gagal membatalkan pendaftaran');
-                return json;
             }
 
             const db = loadDb();
             const row = db.pendaftaran_ukm.find((p) => p.id === Number(pendaftaranId));
-            if (!row || row.npm !== session.npm) {
-                throw new Error('Data pendaftaran tidak ditemukan.');
-            }
-            if (row.status !== 'menunggu') {
-                throw new Error('Hanya pendaftaran berstatus menunggu yang dapat dibatalkan.');
-            }
+            if (!row || row.npm !== session.npm) throw new Error('Data pendaftaran tidak ditemukan.');
+            if (row.status !== 'menunggu') throw new Error('Hanya pendaftaran berstatus menunggu yang dapat dibatalkan.');
 
             row.status = 'dibatalkan';
             row.tanggal_diputuskan = formatDateTimeNow();
@@ -600,20 +584,23 @@
             return { message: 'Pendaftaran berhasil dibatalkan.', data: row };
         },
 
-        // PATCH /pendaftaran/{id}/keputusan (khusus demo simulasi pengurus di frontend)
+        // PATCH /api/pendaftaran/{id}/keputusan
         async decidePendaftaran(pendaftaranId, keputusan) {
+            if (!window.APP_CONFIG.useMockApi) {
+                return await apiFetch(`/pendaftaran/${pendaftaranId}/keputusan`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ status: keputusan })
+                });
+            }
+
             const db = loadDb();
             const row = db.pendaftaran_ukm.find((p) => p.id === Number(pendaftaranId));
             if (!row) throw new Error('Pendaftaran tidak ditemukan.');
-            if (row.status !== 'menunggu') {
-                throw new Error('Keputusan hanya dapat diberikan pada pendaftaran berstatus menunggu.');
-            }
+            if (row.status !== 'menunggu') throw new Error('Keputusan hanya dapat diberikan pada pendaftaran berstatus menunggu.');
             if (keputusan === 'diterima') {
                 const ukm = db.ukm.find((u) => u.id === row.ukm_id);
                 const { sisa_kuota } = computeSisaKuota(db, ukm);
-                if (sisa_kuota <= 0) {
-                    throw new Error('Tidak dapat menerima: kuota UKM sudah penuh.');
-                }
+                if (sisa_kuota <= 0) throw new Error('Tidak dapat menerima: kuota UKM sudah penuh.');
             }
             row.status = keputusan;
             row.tanggal_diputuskan = formatDateTimeNow();
@@ -621,26 +608,21 @@
             return { message: `Status pendaftaran diubah menjadi ${keputusan}.`, data: row };
         },
 
-        // GET /pendaftaran/{id}/surat
+        // GET /api/pendaftaran/{id}/surat
         async getSuratData(pendaftaranId) {
             const session = getSession();
             if (!session) throw new Error('Unauthorized');
 
             if (!window.APP_CONFIG.useMockApi) {
-                window.open(`${window.APP_CONFIG.apiBaseUrl}/pendaftaran/${pendaftaranId}/surat`, '_blank');
-                return null;
+                const json = await apiFetch(`/pendaftaran/${pendaftaranId}/surat`);
+                return json.data;
             }
 
             const db = loadDb();
             const row = db.pendaftaran_ukm.find((p) => p.id === Number(pendaftaranId));
-            if (!row || row.npm !== session.npm) {
-                throw new Error('Data pendaftaran tidak ditemukan.');
-            }
-            if (row.status !== 'diterima') {
-                throw new Error('Surat Keterangan hanya tersedia untuk pendaftaran berstatus diterima.');
-            }
+            if (!row || row.npm !== session.npm) throw new Error('Data pendaftaran tidak ditemukan.');
+            if (row.status !== 'diterima') throw new Error('Surat Keterangan hanya tersedia untuk pendaftaran berstatus diterima.');
 
-            // Generate nomor_surat sekali saja agar unduhan berikutnya tetap sama
             if (!row.nomor_surat) {
                 const now = new Date();
                 const seq = String(row.id).padStart(3, '0');

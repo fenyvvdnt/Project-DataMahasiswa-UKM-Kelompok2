@@ -146,7 +146,7 @@
     <footer class="academic-footer">
         <div class="container footer-inner">
             <span>&copy; {{ date('Y') }} Bagian Kemahasiswaan &amp; Akademik — Sistem Informasi Unit Kegiatan Mahasiswa</span>
-            <span>Mode Frontend (Data Simulasi Terintegrasi Kontrak API)</span>
+            <span>Terintegrasi API Laravel &amp; Database Akademik</span>
         </div>
     </footer>
 
@@ -380,8 +380,8 @@
             // Tombol Keluar di dalam Popover Profil User
             const btnLogout = document.getElementById('btnLogout');
             if (btnLogout) {
-                btnLogout.addEventListener('click', function () {
-                    window.UkmApi.clearSession();
+                btnLogout.addEventListener('click', async function () {
+                    await window.UkmApi.logout();
                     window.smoothNavigate("{{ url('/login') }}");
                 });
             }
