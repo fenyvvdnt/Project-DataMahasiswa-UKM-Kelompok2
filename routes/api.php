@@ -8,7 +8,8 @@ Route::get('/mahasiswa/lookup', [AuthController::class, 'lookup']);
 Route::post('/login', [AuthController::class, 'login']);
 
 Route::get('/ukm', [UkmController::class, 'index']);
-Route::get('/mahasiswa/{id}/ukm', [UkmController::class, 'mahasiswaUkm']);
-Route::post('/mahasiswa/ukm', [UkmController::class, 'store']);
-Route::put('/mahasiswa/ukm/{id}', [UkmController::class, 'update']);
-Route::delete('/mahasiswa/ukm/{id}', [UkmController::class, 'destroy']);
+Route::get('/ukm/{id}', [UkmController::class, 'show']);
+
+Route::post('/pendaftaran', [UkmController::class, 'store']);
+Route::get('/pendaftaran/saya', [UkmController::class, 'myPendaftaran']);
+Route::patch('/pendaftaran/{id}/batal', [UkmController::class, 'cancel']);
