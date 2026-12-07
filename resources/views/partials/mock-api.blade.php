@@ -5,10 +5,10 @@
     const FLASH_KEY = 'sim_ukm_flash_v1';
     const PERIODE_AKTIF = '2026/2027';
 
-    // Ubah ke false saat endpoint Backend Laravel sudah siap digunakan
+    // Mode API Backend Laravel aktif
     window.APP_CONFIG = {
-        useMockApi: true,
-        apiBaseUrl: '',
+        useMockApi: false,
+        apiBaseUrl: '/api',
         periodeAktif: PERIODE_AKTIF,
         maxUkm: 3,
         maxLembaga: 1
@@ -127,7 +127,7 @@
             {
                 id: 1,
                 npm: '2410110042',
-                ukm_id: 1, // Badminton
+                ukm_id: 1,
                 periode: PERIODE_AKTIF,
                 alasan: 'Ingin mengembangkan kemampuan bermain bulu tangkis secara rutin serta memperluas relasi antar mahasiswa lintas prodi.',
                 jabatan: 'Anggota',
@@ -139,7 +139,7 @@
             {
                 id: 2,
                 npm: '2410110042',
-                ukm_id: 6, // Tax Center
+                ukm_id: 6,
                 periode: PERIODE_AKTIF,
                 alasan: 'Tertarik mendalami literasi perpajakan dan berkontribusi sebagai relawan pajak kampus pada periode mendatang.',
                 jabatan: 'Anggota',
@@ -151,7 +151,7 @@
             {
                 id: 3,
                 npm: '2410110088',
-                ukm_id: 3, // Paduan Suara
+                ukm_id: 3,
                 periode: PERIODE_AKTIF,
                 alasan: 'Memiliki pengalaman paduan suara sejak SMA dan ingin berpartisipasi pada tim paduan suara wisuda kampus.',
                 jabatan: 'Anggota',
@@ -162,13 +162,12 @@
             }
         ];
 
-        // Isi 15 pendaftar diterima untuk Futsal (kuota 15) agar status "Penuh" langsung terlihat
         let nextId = 100;
         for (let i = 1; i <= 15; i++) {
             rows.push({
                 id: nextId++,
                 npm: '241099' + String(i).padStart(4, '0'),
-                ukm_id: 2, // Futsal
+                ukm_id: 2,
                 periode: PERIODE_AKTIF,
                 alasan: 'Mengikuti seleksi anggota tim futsal kampus.',
                 jabatan: 'Anggota',
@@ -179,7 +178,6 @@
             });
         }
 
-        // Beberapa pendaftar diterima dari mahasiswa lain agar sisa kuota realistis
         const sampleCounts = { 1: 11, 3: 17, 4: 10, 5: 8, 6: 6, 7: 14, 8: 7, 9: 12 };
         Object.entries(sampleCounts).forEach(([ukmIdStr, count]) => {
             const ukmId = Number(ukmIdStr);
@@ -278,7 +276,12 @@
     }
 
     function setSession(student) {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(student));
+        if (!student) return;
+        const normalized = {
+            ...student,
+            nama_prodi: student.nama_prodi || student.prodi || '-'
+        };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(normalized));
     }
 
     function clearSession() {
@@ -343,7 +346,7 @@
         consumeFlash,
         formatTanggalId,
 
-        // POST /login
+        // POST /api/login
         async login({ npm, nama, prodi_id, captcha_input, captcha_expected }) {
             if (!window.APP_CONFIG.useMockApi) {
                 const res = await fetch(`${window.APP_CONFIG.apiBaseUrl}/login`, {
@@ -384,7 +387,7 @@
             return { message: 'Login berhasil', data: sessionPayload };
         },
 
-        // GET /ukm
+        // GET /api/ukm
         async getUkmList({ kategori = 'Semua', q = '' } = {}) {
             const session = getSession();
             if (!session) throw new Error('Unauthorized');
@@ -427,7 +430,7 @@
             };
         },
 
-        // GET /ukm/{id}
+        // GET /api/ukm/{id}
         async getUkmDetail(ukmId) {
             const session = getSession();
             if (!session) throw new Error('Unauthorized');
@@ -462,7 +465,7 @@
             };
         },
 
-        // POST /pendaftaran
+        // POST /api/pendaftaran
         async createPendaftaran({ ukm_id, alasan }) {
             const session = getSession();
             if (!session) throw new Error('Unauthorized');
@@ -471,7 +474,7 @@
                 const res = await fetch(`${window.APP_CONFIG.apiBaseUrl}/pendaftaran`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify({ ukm_id, alasan })
+                    body: JSON.stringify({ npm: session.npm, ukm_id, alasan })
                 });
                 const json = await res.json();
                 if (!res.ok) throw new Error(json.message || 'Gagal mengirim pendaftaran');
@@ -492,7 +495,6 @@
                 throw new Error('Alasan bergabung maksimal 500 karakter.');
             }
 
-            // Cek unik: npm + ukm_id + periode
             const duplicate = db.pendaftaran_ukm.find(
                 (p) => p.npm === session.npm && p.ukm_id === ukm.id && p.periode === PERIODE_AKTIF
             );
@@ -500,13 +502,11 @@
                 throw new Error('Anda sudah memiliki riwayat pendaftaran pada UKM ini di periode ' + PERIODE_AKTIF + '.');
             }
 
-            // Cek kuota penuh
             const { sisa_kuota } = computeSisaKuota(db, ukm);
             if (sisa_kuota <= 0) {
                 throw new Error('Kuota penerimaan UKM ini sudah penuh.');
             }
 
-            // Cek batas jumlah UKM (maks 3) dan Lembaga BEM (maks 1)
             const usage = getStudentQuotaUsage(db, session.npm);
             if (ukm.jenis === 'Lembaga' && usage.lembagaCount >= usage.maxLembaga) {
                 throw new Error('Anda sudah mencapai batas maksimal pendaftaran Lembaga (maksimal 1 pendaftaran aktif).');
@@ -535,15 +535,16 @@
             return { message: 'Pendaftaran berhasil dikirim dan sedang menunggu verifikasi.', data: newRow };
         },
 
-        // GET /pendaftaran/saya
+        // GET /api/pendaftaran/saya
         async getMyPendaftaran() {
             const session = getSession();
             if (!session) throw new Error('Unauthorized');
 
             if (!window.APP_CONFIG.useMockApi) {
-                const res = await fetch(`${window.APP_CONFIG.apiBaseUrl}/pendaftaran/saya`, {
-                    headers: { 'Accept': 'application/json' }
-                });
+                const res = await fetch(
+                    `${window.APP_CONFIG.apiBaseUrl}/pendaftaran/saya?npm=${encodeURIComponent(session.npm)}`,
+                    { headers: { 'Accept': 'application/json' } }
+                );
                 if (!res.ok) throw new Error('Gagal memuat pendaftaran saya');
                 return await res.json();
             }
@@ -569,16 +570,16 @@
             };
         },
 
-        // PATCH /pendaftaran/{id}/batal
+        // PATCH /api/pendaftaran/{id}/batal
         async cancelPendaftaran(pendaftaranId) {
             const session = getSession();
             if (!session) throw new Error('Unauthorized');
 
             if (!window.APP_CONFIG.useMockApi) {
-                const res = await fetch(`${window.APP_CONFIG.apiBaseUrl}/pendaftaran/${pendaftaranId}/batal`, {
-                    method: 'PATCH',
-                    headers: { 'Accept': 'application/json' }
-                });
+                const res = await fetch(
+                    `${window.APP_CONFIG.apiBaseUrl}/pendaftaran/${pendaftaranId}/batal?npm=${encodeURIComponent(session.npm)}`,
+                    { method: 'PATCH', headers: { 'Accept': 'application/json' } }
+                );
                 const json = await res.json();
                 if (!res.ok) throw new Error(json.message || 'Gagal membatalkan pendaftaran');
                 return json;
@@ -600,7 +601,7 @@
             return { message: 'Pendaftaran berhasil dibatalkan.', data: row };
         },
 
-        // PATCH /pendaftaran/{id}/keputusan (khusus demo simulasi pengurus di frontend)
+        // PATCH /api/pendaftaran/{id}/keputusan
         async decidePendaftaran(pendaftaranId, keputusan) {
             const db = loadDb();
             const row = db.pendaftaran_ukm.find((p) => p.id === Number(pendaftaranId));
@@ -621,7 +622,7 @@
             return { message: `Status pendaftaran diubah menjadi ${keputusan}.`, data: row };
         },
 
-        // GET /pendaftaran/{id}/surat
+        // GET /api/pendaftaran/{id}/surat
         async getSuratData(pendaftaranId) {
             const session = getSession();
             if (!session) throw new Error('Unauthorized');
@@ -640,7 +641,6 @@
                 throw new Error('Surat Keterangan hanya tersedia untuk pendaftaran berstatus diterima.');
             }
 
-            // Generate nomor_surat sekali saja agar unduhan berikutnya tetap sama
             if (!row.nomor_surat) {
                 const now = new Date();
                 const seq = String(row.id).padStart(3, '0');
