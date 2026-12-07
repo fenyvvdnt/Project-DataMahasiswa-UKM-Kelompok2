@@ -50,6 +50,7 @@ class UkmSystemSeeder extends Seeder
             ],
         ]);
 
+<<<<<<< HEAD
         $ukmList = [
             [
                 'nama_ukm' => 'Badminton',
@@ -153,5 +154,112 @@ class UkmSystemSeeder extends Seeder
                 ]));
             }
         }
+=======
+        DB::table('ukm')->upsert(
+            [
+                [
+                    'nama_ukm' => 'Badminton',
+                    'kategori' => 'Olahraga',
+                    'jenis' => 'UKM',
+                    'deskripsi' => 'Unit kegiatan mahasiswa bidang bulutangkis dan turnamen internal/eksternal.',
+                    'pembina' => 'Rajib Ghaniy, S.Kom, M.Kom',
+                    'kuota' => 30,
+                    'status_aktif' => 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ],
+                [
+                    'nama_ukm' => 'Futsal',
+                    'kategori' => 'Olahraga',
+                    'jenis' => 'UKM',
+                    'deskripsi' => 'Unit kegiatan mahasiswa cabang olahraga futsal putra dan putri.',
+                    'pembina' => 'Derman Janer Lubis, S.Kom, M.Kom',
+                    'kuota' => 25,
+                    'status_aktif' => 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ],
+                [
+                    'nama_ukm' => 'Paduan Suara',
+                    'kategori' => 'Seni',
+                    'jenis' => 'UKM',
+                    'deskripsi' => 'Wadah pengembangan vokal grup dan paduan suara kampus.',
+                    'pembina' => 'Lis Utari, SE., M.Kom',
+                    'kuota' => 35,
+                    'status_aktif' => 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ],
+                [
+                    'nama_ukm' => 'Musik',
+                    'kategori' => 'Seni',
+                    'jenis' => 'UKM',
+                    'deskripsi' => 'Unit kegiatan mahasiswa untuk latihan band, akustik, dan produksi musik.',
+                    'pembina' => 'Julio Warmansyah, S.Kom, MSSI',
+                    'kuota' => 30,
+                    'status_aktif' => 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ],
+                [
+                    'nama_ukm' => 'Seni Tari',
+                    'kategori' => 'Seni',
+                    'jenis' => 'UKM',
+                    'deskripsi' => 'Pelestarian tari tradisional dan eksplorasi tari kreasi modern.',
+                    'pembina' => 'Irmayansyah, S.Kom, M.Kom',
+                    'kuota' => 25,
+                    'status_aktif' => 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ],
+                [
+                    'nama_ukm' => 'Tax Center',
+                    'kategori' => 'Keilmuan',
+                    'jenis' => 'UKM',
+                    'deskripsi' => 'Pusat studi perpajakan, pelatihan brevet, dan edukasi wajib pajak.',
+                    'pembina' => 'Dadang Junaedi, S.E, M.M',
+                    'kuota' => 40,
+                    'status_aktif' => 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ],
+                [
+                    'nama_ukm' => 'BKMI',
+                    'kategori' => 'Keilmuan',
+                    'jenis' => 'UKM',
+                    'deskripsi' => 'Badan Kerohanian Mahasiswa Islam dan kajian keilmuan kampus.',
+                    'pembina' => 'R. Joko Sarjonoko, S.Kom, MSSI',
+                    'kuota' => 50,
+                    'status_aktif' => 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ],
+                [
+                    'nama_ukm' => 'Bimapala',
+                    'kategori' => 'Alam',
+                    'jenis' => 'UKM',
+                    'deskripsi' => 'Unit kegiatan pecinta alam, pendakian gunung, dan konservasi lingkungan.',
+                    'pembina' => 'Rajib Ghaniy, S.Kom, M.Kom',
+                    'kuota' => 20,
+                    'status_aktif' => 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ],
+                [
+                    'nama_ukm' => 'BEM',
+                    'kategori' => 'Lembaga',
+                    'jenis' => 'Lembaga',
+                    'deskripsi' => 'Badan Eksekutif Mahasiswa sebagai lembaga eksekutif kemahasiswaan.',
+                    'pembina' => 'Leny Tritanto Ningrum, S.Kom, M.Kom',
+                    'kuota' => 45,
+                    'status_aktif' => 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ],
+            ],
+            ['nama_ukm'],
+            ['kategori', 'jenis', 'deskripsi', 'pembina', 'kuota', 'status_aktif', 'updated_at']
+        );
+>>>>>>> 1efb3fe98441e4daecd6a91a1930b4bdb330175d
     }
 }

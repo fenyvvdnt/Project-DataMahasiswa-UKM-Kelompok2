@@ -5,10 +5,17 @@
     const FLASH_KEY = 'sim_ukm_flash_v1';
     const PERIODE_AKTIF = '2026/2027';
 
+<<<<<<< HEAD
     // Terhubung langsung ke Backend API Laravel (/api/*)
     window.APP_CONFIG = {
         useMockApi: false,
         apiBaseUrl: "{{ url('/api') }}",
+=======
+    // Mode API Backend Laravel aktif
+    window.APP_CONFIG = {
+        useMockApi: false,
+        apiBaseUrl: '/api',
+>>>>>>> 1efb3fe98441e4daecd6a91a1930b4bdb330175d
         periodeAktif: PERIODE_AKTIF,
         maxUkm: 3,
         maxLembaga: 1
@@ -120,6 +127,87 @@
         }
     ];
 
+<<<<<<< HEAD
+=======
+    function buildInitialPendaftaran() {
+        const rows = [
+            {
+                id: 1,
+                npm: '2410110042',
+                ukm_id: 1,
+                periode: PERIODE_AKTIF,
+                alasan: 'Ingin mengembangkan kemampuan bermain bulu tangkis secara rutin serta memperluas relasi antar mahasiswa lintas prodi.',
+                jabatan: 'Anggota',
+                status: 'diterima',
+                tanggal_daftar: '2026-09-02 09:15:00',
+                tanggal_diputuskan: '2026-09-05 14:20:00',
+                nomor_surat: null
+            },
+            {
+                id: 2,
+                npm: '2410110042',
+                ukm_id: 6,
+                periode: PERIODE_AKTIF,
+                alasan: 'Tertarik mendalami literasi perpajakan dan berkontribusi sebagai relawan pajak kampus pada periode mendatang.',
+                jabatan: 'Anggota',
+                status: 'menunggu',
+                tanggal_daftar: '2026-09-10 11:30:00',
+                tanggal_diputuskan: null,
+                nomor_surat: null
+            },
+            {
+                id: 3,
+                npm: '2410110088',
+                ukm_id: 3,
+                periode: PERIODE_AKTIF,
+                alasan: 'Memiliki pengalaman paduan suara sejak SMA dan ingin berpartisipasi pada tim paduan suara wisuda kampus.',
+                jabatan: 'Anggota',
+                status: 'diterima',
+                tanggal_daftar: '2026-09-03 10:05:00',
+                tanggal_diputuskan: '2026-09-06 16:00:00',
+                nomor_surat: null
+            }
+        ];
+
+        let nextId = 100;
+        for (let i = 1; i <= 15; i++) {
+            rows.push({
+                id: nextId++,
+                npm: '241099' + String(i).padStart(4, '0'),
+                ukm_id: 2,
+                periode: PERIODE_AKTIF,
+                alasan: 'Mengikuti seleksi anggota tim futsal kampus.',
+                jabatan: 'Anggota',
+                status: 'diterima',
+                tanggal_daftar: '2026-09-01 08:00:00',
+                tanggal_diputuskan: '2026-09-04 12:00:00',
+                nomor_surat: null
+            });
+        }
+
+        const sampleCounts = { 1: 11, 3: 17, 4: 10, 5: 8, 6: 6, 7: 14, 8: 7, 9: 12 };
+        Object.entries(sampleCounts).forEach(([ukmIdStr, count]) => {
+            const ukmId = Number(ukmIdStr);
+            for (let i = 1; i <= count; i++) {
+                rows.push({
+                    id: nextId++,
+                    npm: '241088' + String(ukmId) + String(i).padStart(3, '0'),
+                    ukm_id: ukmId,
+                    periode: PERIODE_AKTIF,
+                    alasan: 'Pendaftaran anggota periode aktif.',
+                    jabatan: 'Anggota',
+                    status: 'diterima',
+                    tanggal_daftar: '2026-09-01 09:00:00',
+                    tanggal_diputuskan: '2026-09-03 15:00:00',
+                    nomor_surat: null
+                });
+            }
+        });
+
+        return rows;
+    }
+
+>>>>>>> 1efb3fe98441e4daecd6a91a1930b4bdb330175d
     function loadDb() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
@@ -195,6 +283,7 @@
         }
     }
 
+<<<<<<< HEAD
     function getSession() {
         const raw = getSessionRaw();
         if (!raw) return null;
@@ -211,6 +300,15 @@
             token,
             mahasiswa
         }));
+=======
+    function setSession(student) {
+        if (!student) return;
+        const normalized = {
+            ...student,
+            nama_prodi: student.nama_prodi || student.prodi || '-'
+        };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(normalized));
+>>>>>>> 1efb3fe98441e4daecd6a91a1930b4bdb330175d
     }
 
     function clearSession() {
@@ -344,7 +442,11 @@
         formatTanggalId,
 
         // POST /api/login
+<<<<<<< HEAD
         async login({ npm, nama, prodi_id, prodi, captcha_token }) {
+=======
+        async login({ npm, nama, prodi_id, captcha_input, captcha_expected }) {
+>>>>>>> 1efb3fe98441e4daecd6a91a1930b4bdb330175d
             if (!window.APP_CONFIG.useMockApi) {
                 const json = await apiFetch('/login', {
                     method: 'POST',
@@ -388,6 +490,7 @@
             return { message: 'Login berhasil', data: { mahasiswa: sessionPayload } };
         },
 
+<<<<<<< HEAD
         // POST /api/logout
         async logout() {
             if (!window.APP_CONFIG.useMockApi) {
@@ -400,6 +503,8 @@
             clearSession();
         },
 
+=======
+>>>>>>> 1efb3fe98441e4daecd6a91a1930b4bdb330175d
         // GET /api/ukm
         async getUkmList({ kategori = 'Semua', q = '' } = {}) {
             const session = getSession();
@@ -479,7 +584,12 @@
             if (!window.APP_CONFIG.useMockApi) {
                 return await apiFetch('/pendaftaran', {
                     method: 'POST',
+<<<<<<< HEAD
                     body: JSON.stringify({ ukm_id, alasan })
+=======
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ npm: session.npm, ukm_id, alasan })
+>>>>>>> 1efb3fe98441e4daecd6a91a1930b4bdb330175d
                 });
             }
 
@@ -537,7 +647,16 @@
             if (!session) throw new Error('Unauthorized');
 
             if (!window.APP_CONFIG.useMockApi) {
+<<<<<<< HEAD
                 return await apiFetch('/pendaftaran/saya');
+=======
+                const res = await fetch(
+                    `${window.APP_CONFIG.apiBaseUrl}/pendaftaran/saya?npm=${encodeURIComponent(session.npm)}`,
+                    { headers: { 'Accept': 'application/json' } }
+                );
+                if (!res.ok) throw new Error('Gagal memuat pendaftaran saya');
+                return await res.json();
+>>>>>>> 1efb3fe98441e4daecd6a91a1930b4bdb330175d
             }
 
             const db = loadDb();
@@ -567,9 +686,19 @@
             if (!session) throw new Error('Unauthorized');
 
             if (!window.APP_CONFIG.useMockApi) {
+<<<<<<< HEAD
                 return await apiFetch(`/pendaftaran/${pendaftaranId}/batal`, {
                     method: 'PATCH'
                 });
+=======
+                const res = await fetch(
+                    `${window.APP_CONFIG.apiBaseUrl}/pendaftaran/${pendaftaranId}/batal?npm=${encodeURIComponent(session.npm)}`,
+                    { method: 'PATCH', headers: { 'Accept': 'application/json' } }
+                );
+                const json = await res.json();
+                if (!res.ok) throw new Error(json.message || 'Gagal membatalkan pendaftaran');
+                return json;
+>>>>>>> 1efb3fe98441e4daecd6a91a1930b4bdb330175d
             }
 
             const db = loadDb();

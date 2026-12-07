@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Mahasiswa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Http;
 
 class AuthController extends Controller
 {
+<<<<<<< HEAD
     public static function resolveMahasiswa(Request $request): ?object
     {
         $npm = null;
@@ -54,6 +56,8 @@ class AuthController extends Controller
         ]);
     }
 
+=======
+>>>>>>> 1efb3fe98441e4daecd6a91a1930b4bdb330175d
     public function lookup(Request $request)
     {
         $request->validate([
@@ -61,6 +65,7 @@ class AuthController extends Controller
             'nama' => 'nullable|string',
         ]);
 
+<<<<<<< HEAD
         if (! $request->filled('npm') && ! $request->filled('nama')) {
             return response()->json([
                 'status' => 'error',
@@ -90,6 +95,9 @@ class AuthController extends Controller
                 return $this->normalizeText($item->nama) === $cleanNama;
             });
         }
+=======
+        $mahasiswa = Mahasiswa::with('prodi')->where('npm', $request->npm)->first();
+>>>>>>> 1efb3fe98441e4daecd6a91a1930b4bdb330175d
 
         if (! $mahasiswa) {
             return response()->json([
@@ -101,7 +109,15 @@ class AuthController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => 'Data mahasiswa ditemukan',
-            'data' => $mahasiswa,
+            'data' => [
+                'npm' => $mahasiswa->npm,
+                'nama' => $mahasiswa->nama,
+                'prodi_id' => $mahasiswa->prodi_id,
+                'prodi' => $mahasiswa->prodi?->nama_prodi,
+                'nama_prodi' => $mahasiswa->prodi?->nama_prodi,
+                'kelas' => $mahasiswa->kelas,
+                'email' => $mahasiswa->email,
+            ],
         ]);
     }
 
@@ -112,10 +128,35 @@ class AuthController extends Controller
             'nama' => 'required|string',
             'prodi_id' => 'nullable|integer',
             'prodi' => 'nullable|string',
+<<<<<<< HEAD
             'captcha_token' => 'required|string',
         ]);
 
         if (! $request->filled('prodi_id') && ! $request->filled('prodi')) {
+=======
+            'token_captcha' => 'nullable|string',
+            'captcha_token' => 'nullable|string',
+        ]);
+
+        $token = $request->input('token_captcha') ?? $request->input('captcha_token');
+
+        // Catatan: jika testing lokal tanpa token reCAPTCHA asli dari widget frontend,
+        // pastikan token valid atau sesuaikan pengujian
+        if (! $token) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Token reCAPTCHA wajib dikirim',
+            ], 422);
+        }
+
+        $recaptchaResponse = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+            'secret' => config('services.recaptcha.secret'),
+            'response' => $token,
+            'remoteip' => $request->ip(),
+        ]);
+
+        if (! $recaptchaResponse->json('success')) {
+>>>>>>> 1efb3fe98441e4daecd6a91a1930b4bdb330175d
             return response()->json([
                 'status' => 'error',
                 'message' => 'Data tidak cocok',
@@ -142,6 +183,7 @@ class AuthController extends Controller
             ], 422);
         }
 
+<<<<<<< HEAD
         $cleanNpm = trim($request->npm);
         $cleanNama = $this->normalizeText($request->nama);
 
@@ -168,12 +210,17 @@ class AuthController extends Controller
         }
 
         if (! $mahasiswa || $this->normalizeText($mahasiswa->nama) !== $cleanNama || ! $prodiMatches) {
+=======
+        $mahasiswa = Mahasiswa::with('prodi')->where('npm', $request->npm)->first();
+        if (! $mahasiswa) {
+>>>>>>> 1efb3fe98441e4daecd6a91a1930b4bdb330175d
             return response()->json([
                 'status' => 'error',
                 'message' => 'Data tidak cocok',
             ], 401);
         }
 
+<<<<<<< HEAD
         $token = bin2hex(random_bytes(32));
         Cache::put("ukm_token:{$token}", $mahasiswa->npm, now()->addHours(12));
 
@@ -188,6 +235,41 @@ class AuthController extends Controller
                 'token' => $token,
                 'mahasiswa' => $mahasiswa,
             ],
+=======
+        $namaCocok = strcasecmp(trim($mahasiswa->nama), trim($request->nama)) === 0;
+        $prodiCocok = false;
+
+        if ($request->filled('prodi_id')) {
+            $prodiCocok = (int) $mahasiswa->prodi_id === (int) $request->prodi_id;
+        } elseif ($request->filled('prodi')) {
+            $prodiCocok = $mahasiswa->prodi
+                && strcasecmp($mahasiswa->prodi->nama_prodi, trim($request->prodi)) === 0;
+        }
+
+        if (! $namaCocok || ! $prodiCocok) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Data tidak cocok',
+            ], 401);
+        }
+
+        $userPayload = [
+            'npm' => $mahasiswa->npm,
+            'nama' => $mahasiswa->nama,
+            'prodi_id' => $mahasiswa->prodi_id,
+            'prodi' => $mahasiswa->prodi?->nama_prodi,
+            'nama_prodi' => $mahasiswa->prodi?->nama_prodi,
+            'kelas' => $mahasiswa->kelas,
+            'email' => $mahasiswa->email,
+        ];
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Login berhasil',
+            'data' => $userPayload,
+            'mahasiswa' => $userPayload,
+            'token' => base64_encode($mahasiswa->npm . '|' . now()->timestamp),
+>>>>>>> 1efb3fe98441e4daecd6a91a1930b4bdb330175d
         ]);
     }
 
