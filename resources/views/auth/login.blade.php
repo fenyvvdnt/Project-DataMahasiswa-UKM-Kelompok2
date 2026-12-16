@@ -391,8 +391,12 @@
             }
             ensureProdiOptions();
 
-            // Tautan cepat isi NPM uji coba agar autofill langsung terlihat
-            const demoAccounts = window.UkmApi.getDemoAccounts();
+            // Tautan cepat isi NPM mahasiswa dari database agar autofill langsung terlihat
+            const demoAccounts = @json($demoMahasiswa ?? []);
+            const demoRow = demoAccountList.closest('.login-demo-row');
+            if (demoAccounts.length === 0 && demoRow) {
+                demoRow.style.display = 'none';
+            }
             demoAccounts.forEach((acc) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';

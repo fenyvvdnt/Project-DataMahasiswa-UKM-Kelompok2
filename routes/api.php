@@ -18,6 +18,9 @@ Route::get('/ukm/{id}', [UkmController::class, 'show'])->whereNumber('id');
 Route::post('/pendaftaran', [UkmController::class, 'storePendaftaran']);
 Route::get('/pendaftaran/saya', [UkmController::class, 'myPendaftaran']);
 Route::patch('/pendaftaran/{id}/batal', [UkmController::class, 'cancel'])->whereNumber('id');
+Route::delete('/pendaftaran/{id}/batal', [UkmController::class, 'cancel'])->whereNumber('id');
+Route::delete('/pendaftaran/{id}', [UkmController::class, 'cancel'])->whereNumber('id');
+Route::patch('/pendaftaran/{id}/status', [UkmController::class, 'decide'])->whereNumber('id');
 Route::patch('/pendaftaran/{id}/keputusan', [UkmController::class, 'decide'])->whereNumber('id');
 Route::get('/pendaftaran/{id}/surat', [UkmController::class, 'surat'])->whereNumber('id');
 

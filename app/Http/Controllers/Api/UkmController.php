@@ -182,9 +182,19 @@ class UkmController extends Controller
             ], 401);
         }
 
+        $request->merge([
+            'alasan' => trim((string) $request->input('alasan', '')),
+        ]);
+
         $validated = $request->validate([
             'ukm_id' => 'required|integer',
             'alasan' => 'required|string|min:10|max:500',
+        ], [
+            'ukm_id.required' => 'UKM tujuan wajib dipilih.',
+            'alasan.required' => 'Alasan bergabung wajib diisi.',
+            'alasan.string' => 'Alasan bergabung harus berupa teks.',
+            'alasan.min' => 'Alasan bergabung minimal 10 karakter.',
+            'alasan.max' => 'Alasan bergabung maksimal 500 karakter.',
         ]);
 
         $ukm = DB::table('ukm')->where('id', (int) $validated['ukm_id'])->first();
@@ -201,10 +211,10 @@ class UkmController extends Controller
             ->where('periode', self::PERIODE_AKTIF)
             ->first();
 
-        if ($existing) {
+        if ($existing && in_array($existing->status, ['menunggu', 'diterima'], true)) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Anda sudah memiliki riwayat pendaftaran pada UKM ini di periode ' . self::PERIODE_AKTIF . '.',
+                'message' => 'Anda sudah terdaftar pada UKM/Lembaga ini di periode ' . self::PERIODE_AKTIF . ' dengan status ' . $existing->status . '.',
             ], 422);
         }
 
@@ -236,19 +246,34 @@ class UkmController extends Controller
         }
 
         $now = now();
-        $id = DB::table('pendaftaran_ukm')->insertGetId([
-            'npm' => $mahasiswa->npm,
-            'ukm_id' => $ukm->id,
-            'periode' => self::PERIODE_AKTIF,
-            'alasan' => trim($validated['alasan']),
-            'jabatan' => 'Anggota',
-            'status' => 'menunggu',
-            'tanggal_daftar' => $now,
-            'tanggal_diputuskan' => null,
-            'nomor_surat' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
+        if ($existing) {
+            DB::table('pendaftaran_ukm')
+                ->where('id', $existing->id)
+                ->update([
+                    'alasan' => $validated['alasan'],
+                    'jabatan' => 'Anggota',
+                    'status' => 'menunggu',
+                    'tanggal_daftar' => $now,
+                    'tanggal_diputuskan' => null,
+                    'nomor_surat' => null,
+                    'updated_at' => $now,
+                ]);
+            $id = $existing->id;
+        } else {
+            $id = DB::table('pendaftaran_ukm')->insertGetId([
+                'npm' => $mahasiswa->npm,
+                'ukm_id' => $ukm->id,
+                'periode' => self::PERIODE_AKTIF,
+                'alasan' => $validated['alasan'],
+                'jabatan' => 'Anggota',
+                'status' => 'menunggu',
+                'tanggal_daftar' => $now,
+                'tanggal_diputuskan' => null,
+                'nomor_surat' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
 
         $created = DB::table('pendaftaran_ukm')->where('id', $id)->first();
 

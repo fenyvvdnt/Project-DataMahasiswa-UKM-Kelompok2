@@ -13,12 +13,27 @@ Route::get('/login', function () {
             ->select('id', 'nama_prodi')
             ->orderBy('id')
             ->get();
+
+        $demoMahasiswa = DB::table('mahasiswa')
+            ->join('prodi', 'prodi.id', '=', 'mahasiswa.prodi_id')
+            ->select(
+                'mahasiswa.npm',
+                'mahasiswa.nama',
+                'mahasiswa.prodi_id',
+                'prodi.nama_prodi',
+                'mahasiswa.kelas'
+            )
+            ->orderBy('mahasiswa.npm')
+            ->limit(5)
+            ->get();
     } catch (\Throwable $e) {
         $prodiList = collect();
+        $demoMahasiswa = collect();
     }
 
     return view('auth.login', [
         'prodiList' => $prodiList,
+        'demoMahasiswa' => $demoMahasiswa,
         'recaptchaSiteKey' => config('services.recaptcha.site_key'),
     ]);
 })->name('login');

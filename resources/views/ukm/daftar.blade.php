@@ -155,6 +155,7 @@
     const guardBox = document.getElementById('formGuardBox');
     const alasanInput = document.getElementById('fieldAlasan');
     const counterEl = document.getElementById('alasanCounter');
+    const btnKirim = document.getElementById('btnKirimDaftar');
 
     document.getElementById('fieldNpm').value = session.npm;
     document.getElementById('fieldNama').value = session.nama;
@@ -163,6 +164,7 @@
     function showError(msg) {
         errorBox.textContent = msg;
         errorBox.style.display = 'flex';
+        errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function updateCounter() {
@@ -183,8 +185,8 @@
             document.getElementById('fieldPeriode').value = res.periode;
 
             let blockedReason = '';
-            if (u.status_pendaftaran && u.status_pendaftaran !== 'belum_daftar') {
-                blockedReason = `Anda sudah memiliki pendaftaran pada ${u.nama_ukm} untuk periode ${res.periode} (status: ${u.status_pendaftaran}).`;
+            if (u.status_pendaftaran === 'menunggu' || u.status_pendaftaran === 'diterima') {
+                blockedReason = `Anda sudah terdaftar pada ${u.nama_ukm} untuk periode ${res.periode} (status: ${u.status_pendaftaran}).`;
             } else if (u.sisa_kuota <= 0) {
                 blockedReason = `Kuota penerimaan ${u.nama_ukm} sudah penuh.`;
             } else if (u.jenis === 'Lembaga' && usage.lembagaCount >= usage.maxLembaga) {
@@ -219,28 +221,33 @@
         e.preventDefault();
         errorBox.style.display = 'none';
 
-        const alasan = alasanInput.value.trim();
-        if (!alasan) {
-            showError('Alasan bergabung wajib diisi.');
+        const check = window.UkmHelpers
+            ? window.UkmHelpers.validateAlasan(alasanInput.value)
+            : {
+                valid: alasanInput.value.trim().length >= MIN_CHARS && alasanInput.value.trim().length <= MAX_CHARS,
+                trimmed: alasanInput.value.trim(),
+                error: 'Alasan bergabung tidak valid.'
+            };
+
+        if (!check.valid) {
+            showError(check.error);
             alasanInput.focus();
             return;
         }
-        if (alasan.length < MIN_CHARS) {
-            showError(`Alasan bergabung minimal ${MIN_CHARS} karakter agar pengurus dapat memahami motivasi Anda.`);
-            alasanInput.focus();
-            return;
-        }
-        if (alasan.length > MAX_CHARS) {
-            showError(`Alasan bergabung maksimal ${MAX_CHARS} karakter.`);
-            alasanInput.focus();
-            return;
-        }
+        const alasan = check.trimmed;
+
+        btnKirim.disabled = true;
+        const labelSpan = btnKirim.querySelector('span');
+        if (labelSpan) labelSpan.textContent = 'Mengirim...';
 
         try {
             const res = await window.UkmApi.createPendaftaran({
                 ukm_id: Number(ukmId),
                 alasan
             });
+            if (typeof window.refreshSubnavCount === 'function') {
+                await window.refreshSubnavCount();
+            }
             window.UkmApi.setFlash('success', res.message || 'Pendaftaran berhasil dikirim dan berstatus Menunggu.');
             if (typeof window.smoothNavigate === 'function') {
                 window.smoothNavigate("{{ url('/ukm-saya') }}");
@@ -249,6 +256,8 @@
             }
         } catch (err) {
             showError(err.message || 'Gagal mengirim pendaftaran.');
+            btnKirim.disabled = false;
+            if (labelSpan) labelSpan.textContent = 'Kirim Pendaftaran';
         }
     });
 
