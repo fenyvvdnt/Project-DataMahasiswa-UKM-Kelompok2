@@ -1,0 +1,898 @@
+{
+  "info": {
+    "_postman_id": "7f6b4b3c-9c8a-4e52-9d71-5a1f8c302026",
+    "name": "Sistem Pendaftaran UKM Mahasiswa - Kelompok 4",
+    "description": "Postman Collection v2.1 lengkap untuk menguji seluruh endpoint API Sistem Pendaftaran UKM (Login Mahasiswa, List & Detail UKM, Buat Pendaftaran UKM, List UKM Saya, Update Status Pendaftaran, Batalkan Pendaftaran, dan Unduh Surat Keterangan) beserta skenario positif dan negatif.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "npm",
+      "value": "11523026",
+      "type": "string"
+    },
+    {
+      "key": "nama",
+      "value": "Tesa Sulistia",
+      "type": "string"
+    },
+    {
+      "key": "prodi",
+      "value": "Teknik Informatika",
+      "type": "string"
+    },
+    {
+      "key": "captcha_token",
+      "value": "ISIKAN_TOKEN_RECAPTCHA_VALID",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ukm_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "pendaftaran_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pendaftaran_batal_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Referensi & Autentikasi",
+      "item": [
+        {
+          "name": "GET List Program Studi (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Struktur JSON valid dan berisi daftar prodi', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'success');",
+                  "    pm.expect(json).to.have.property('data').that.is.an('array').and.not.empty;",
+                  "    pm.expect(json.data[0]).to.have.all.keys('id', 'nama_prodi');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/prodi",
+              "host": ["{{base_url}}"],
+              "path": ["prodi"]
+            }
+          }
+        },
+        {
+          "name": "GET Lookup Mahasiswa by NPM - Berhasil (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Struktur JSON lookup mahasiswa valid & simpan npm', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'success');",
+                  "    pm.expect(json).to.have.property('data');",
+                  "    pm.expect(json.data).to.include.keys('npm', 'nama', 'prodi_id', 'nama_prodi', 'kelas', 'email');",
+                  "    pm.collectionVariables.set('npm', json.data.npm);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mahasiswa/lookup?npm={{npm}}",
+              "host": ["{{base_url}}"],
+              "path": ["mahasiswa", "lookup"],
+              "query": [
+                { "key": "npm", "value": "{{npm}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Lookup Mahasiswa - Tidak Ditemukan (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Pesan error JSON sesuai', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'error');",
+                  "    pm.expect(json).to.have.property('message').that.is.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mahasiswa/lookup?npm=99999999",
+              "host": ["{{base_url}}"],
+              "path": ["mahasiswa", "lookup"],
+              "query": [
+                { "key": "npm", "value": "99999999" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Login Mahasiswa - Gagal Data Tidak Cocok (401/422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 401 atau 422', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401, 422]);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Mengembalikan status error dan pesan', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'error');",
+                  "    pm.expect(json).to.have.property('message').that.is.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"npm\": \"{{npm}}\",\n  \"nama\": \"Nama Tidak Terdaftar\",\n  \"prodi\": \"{{prodi}}\",\n  \"captcha_token\": \"{{captcha_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": ["{{base_url}}"],
+              "path": ["login"]
+            }
+          }
+        },
+        {
+          "name": "POST Login Mahasiswa - Berhasil (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Berisi token & data mahasiswa, lalu simpan ke collection variable', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'success');",
+                  "    pm.expect(json).to.have.property('data');",
+                  "    pm.expect(json.data).to.have.property('token').that.is.a('string').and.not.empty;",
+                  "    pm.expect(json.data).to.have.property('mahasiswa');",
+                  "    pm.expect(json.data.mahasiswa).to.include.keys('npm', 'nama', 'prodi_id', 'nama_prodi');",
+                  "    pm.collectionVariables.set('auth_token', json.data.token);",
+                  "    pm.collectionVariables.set('npm', json.data.mahasiswa.npm);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"npm\": \"{{npm}}\",\n  \"nama\": \"{{nama}}\",\n  \"prodi\": \"{{prodi}}\",\n  \"captcha_token\": \"{{captcha_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": ["{{base_url}}"],
+              "path": ["login"]
+            },
+            "description": "Ganti variable {{captcha_token}} dengan token reCAPTCHA v2 yang valid dari halaman /login (atau gunakan test secret key Google di .env saat uji API)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. List & Detail UKM",
+      "item": [
+        {
+          "name": "GET List UKM Aktif (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Struktur JSON daftar UKM dan sisa_kuota valid', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'success');",
+                  "    pm.expect(json).to.have.property('periode', '2026/2027');",
+                  "    pm.expect(json).to.have.property('quota_usage');",
+                  "    pm.expect(json).to.have.property('data').that.is.an('array').and.not.empty;",
+                  "    pm.expect(json.data[0]).to.include.keys('id', 'nama_ukm', 'kategori', 'jenis', 'pembina', 'kuota', 'sisa_kuota', 'status_pendaftaran');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ukm",
+              "host": ["{{base_url}}"],
+              "path": ["ukm"]
+            }
+          }
+        },
+        {
+          "name": "GET Filter & Pencarian UKM (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Filter kategori dan pencarian mengembalikan hasil sesuai', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'success');",
+                  "    pm.expect(json.data).to.be.an('array').and.not.empty;",
+                  "    pm.expect(json.data[0].nama_ukm).to.eql('Badminton');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ukm?kategori=Olahraga&q=Badminton",
+              "host": ["{{base_url}}"],
+              "path": ["ukm"],
+              "query": [
+                { "key": "kategori", "value": "Olahraga" },
+                { "key": "q", "value": "Badminton" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Detail UKM - Berhasil (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Field detail UKM lengkap', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'success');",
+                  "    pm.expect(json.data).to.include.keys('id', 'nama_ukm', 'kategori', 'jenis', 'deskripsi', 'pembina', 'kuota', 'sisa_kuota', 'status_pendaftaran');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ukm/{{ukm_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["ukm", "{{ukm_id}}"]
+            }
+          }
+        },
+        {
+          "name": "GET Detail UKM - Tidak Ditemukan (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Response error valid', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'error');",
+                  "    pm.expect(json).to.have.property('message').that.is.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ukm/9999",
+              "host": ["{{base_url}}"],
+              "path": ["ukm", "9999"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Pendaftaran UKM",
+      "item": [
+        {
+          "name": "POST Daftar UKM - Gagal Unauthorized Tanpa Token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Mengembalikan pesan Unauthorized', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'error');",
+                  "    pm.expect(json).to.have.property('message', 'Unauthorized');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ukm_id\": 1,\n  \"alasan\": \"Ingin berlatih olahraga secara rutin bersama tim kampus.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/pendaftaran",
+              "host": ["{{base_url}}"],
+              "path": ["pendaftaran"]
+            }
+          }
+        },
+        {
+          "name": "POST Daftar UKM - Gagal Alasan < 10 Karakter (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Validasi error alasan dikembalikan', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('message').that.is.a('string');",
+                  "    pm.expect(json).to.have.property('errors');",
+                  "    pm.expect(json.errors).to.have.property('alasan');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ukm_id\": 1,\n  \"alasan\": \"pendek\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/pendaftaran",
+              "host": ["{{base_url}}"],
+              "path": ["pendaftaran"]
+            }
+          }
+        },
+        {
+          "name": "POST Daftar UKM - Berhasil (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Pendaftaran tersimpan dengan status menunggu & simpan pendaftaran_id', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'success');",
+                  "    pm.expect(json).to.have.property('data');",
+                  "    pm.expect(json.data).to.include.keys('id', 'npm', 'ukm_id', 'periode', 'alasan', 'jabatan', 'status');",
+                  "    pm.expect(json.data.status).to.eql('menunggu');",
+                  "    pm.collectionVariables.set('pendaftaran_id', json.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ukm_id\": 1,\n  \"alasan\": \"Saya ingin berlatih bulutangkis secara rutin dan mengikuti turnamen antar kampus.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/pendaftaran",
+              "host": ["{{base_url}}"],
+              "path": ["pendaftaran"]
+            }
+          }
+        },
+        {
+          "name": "POST Daftar UKM - Gagal Duplikat Periode Sama (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Menolak pendaftaran duplikat di periode yang sama', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'error');",
+                  "    pm.expect(json).to.have.property('message').that.includes('sudah terdaftar');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ukm_id\": 1,\n  \"alasan\": \"Mencoba mendaftar ulang ke UKM yang sama saat masih aktif.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/pendaftaran",
+              "host": ["{{base_url}}"],
+              "path": ["pendaftaran"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. UKM Saya, Persetujuan, Pembatalan & Surat",
+      "item": [
+        {
+          "name": "GET List UKM Saya - Berhasil (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Mengembalikan daftar pendaftaran mahasiswa dan quota_usage', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'success');",
+                  "    pm.expect(json).to.have.property('quota_usage');",
+                  "    pm.expect(json.quota_usage).to.include.keys('ukmCount', 'maxUkm', 'lembagaCount', 'maxLembaga');",
+                  "    pm.expect(json).to.have.property('data').that.is.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/saya",
+              "host": ["{{base_url}}"],
+              "path": ["pendaftaran", "saya"]
+            }
+          }
+        },
+        {
+          "name": "GET Unduh Surat Keterangan - Gagal Belum Diterima (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Menolak surat jika status masih menunggu', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'error');",
+                  "    pm.expect(json).to.have.property('message').that.includes('diterima');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{pendaftaran_id}}/surat",
+              "host": ["{{base_url}}"],
+              "path": ["pendaftaran", "{{pendaftaran_id}}", "surat"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Status Pendaftaran -> Diterima (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Status berubah menjadi diterima', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'success');",
+                  "    pm.expect(json.data).to.have.property('status', 'diterima');",
+                  "    pm.expect(json.data.tanggal_diputuskan).to.not.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"diterima\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{pendaftaran_id}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["pendaftaran", "{{pendaftaran_id}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "GET Unduh Surat Keterangan - Berhasil (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Data surat keterangan dan nomor_surat tersedia', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'success');",
+                  "    pm.expect(json.data).to.include.keys('nomor_surat', 'nama', 'npm', 'nama_prodi', 'nama_ukm', 'pembina', 'jabatan', 'periode');",
+                  "    pm.expect(json.data.nomor_surat).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{pendaftaran_id}}/surat",
+              "host": ["{{base_url}}"],
+              "path": ["pendaftaran", "{{pendaftaran_id}}", "surat"]
+            }
+          }
+        },
+        {
+          "name": "POST Daftar UKM #2 untuk Uji Batal - Berhasil (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Simpan pendaftaran_batal_id untuk uji pembatalan', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'success');",
+                  "    pm.expect(json.data.status).to.eql('menunggu');",
+                  "    pm.collectionVariables.set('pendaftaran_batal_id', json.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ukm_id\": 2,\n  \"alasan\": \"Ingin mengikuti latihan futsal kampus dan mengembangkan kerja sama tim.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/pendaftaran",
+              "host": ["{{base_url}}"],
+              "path": ["pendaftaran"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Batalkan Pendaftaran Menunggu - Berhasil (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Status pendaftaran berubah menjadi dibatalkan', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'success');",
+                  "    pm.expect(json.data).to.have.property('status', 'dibatalkan');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{pendaftaran_batal_id}}/batal",
+              "host": ["{{base_url}}"],
+              "path": ["pendaftaran", "{{pendaftaran_batal_id}}", "batal"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Batalkan Pendaftaran - Gagal Sudah Dibatalkan (422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Menolak pembatalan jika status bukan menunggu', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'error');",
+                  "    pm.expect(json).to.have.property('message').that.includes('menunggu');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{pendaftaran_batal_id}}/batal",
+              "host": ["{{base_url}}"],
+              "path": ["pendaftaran", "{{pendaftaran_batal_id}}", "batal"]
+            }
+          }
+        },
+        {
+          "name": "POST Logout Mahasiswa (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code adalah 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time < 1000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "pm.test('Logout berhasil & hapus auth_token', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('status', 'success');",
+                  "    pm.collectionVariables.set('auth_token', '');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/logout",
+              "host": ["{{base_url}}"],
+              "path": ["logout"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

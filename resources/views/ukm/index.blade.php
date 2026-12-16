@@ -135,7 +135,7 @@
             gridEl.innerHTML = items.map((u, idx) => {
                 const isFull = u.sisa_kuota <= 0;
                 const pct = u.kuota > 0 ? Math.min(100, Math.round((u.terisi / u.kuota) * 100)) : 100;
-                const alreadyReg = u.status_pendaftaran && u.status_pendaftaran !== 'belum_daftar';
+                const alreadyReg = u.status_pendaftaran === 'menunggu' || u.status_pendaftaran === 'diterima' || u.status_pendaftaran === 'ditolak';
                 const jenisBadge = u.jenis === 'Lembaga'
                     ? '<span class="badge badge-lembaga">Lembaga</span>'
                     : '<span class="badge badge-ukm">UKM</span>';

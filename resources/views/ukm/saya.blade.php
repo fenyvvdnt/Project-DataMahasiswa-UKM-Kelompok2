@@ -40,7 +40,7 @@
     <!-- Daftar Pendaftaran -->
     <div id="myRegList" class="reg-list"></div>
 
-    <!-- Panel Pengujian Keputusan Pengurus (API PATCH /api/pendaftaran/{id}/keputusan) -->
+    <!-- Panel Pengujian Keputusan Pengurus (API PATCH /api/pendaftaran/{id}/status) -->
     <section class="demo-panel" id="demoPengurusPanel">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <div>
@@ -48,7 +48,7 @@
                     Simulasi Keputusan Pengurus (API Pengujian)
                 </div>
                 <div style="font-size:0.8rem;color:var(--text-secondary);">
-                    Memanggil <code>PATCH /api/pendaftaran/{id}/keputusan</code> untuk menguji perubahan status ke <strong>diterima/ditolak</strong> dan fitur <strong>Unduh Surat Keterangan</strong>.
+                    Memanggil <code>PATCH /api/pendaftaran/{id}/status</code> untuk menguji perubahan status ke <strong>diterima/ditolak</strong> dan fitur <strong>Unduh Surat Keterangan (PDF)</strong>.
                 </div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -248,7 +248,7 @@
                                 <polyline points="7 10 12 15 17 10"></polyline>
                                 <line x1="12" y1="15" x2="12" y2="3"></line>
                             </svg>
-                            <span>Unduh Surat Keterangan</span>
+                            <span>Unduh Surat Keterangan (PDF)</span>
                         </button>
                     `;
                 }
@@ -362,9 +362,6 @@
     });
 
     btnResetDemoData.addEventListener('click', () => {
-        if (window.APP_CONFIG.useMockApi) {
-            window.UkmApi.resetDemoData();
-        }
         window.showFlash('success', 'Daftar pendaftaran berhasil dimuat ulang dari server.');
         loadMyRegistrations();
     });

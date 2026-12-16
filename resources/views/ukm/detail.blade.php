@@ -47,7 +47,7 @@
             const isFull = u.sisa_kuota <= 0;
             const pct = u.kuota > 0 ? Math.min(100, Math.round((u.terisi / u.kuota) * 100)) : 100;
             const statusKey = u.status_pendaftaran;
-            const alreadyRegistered = statusKey && statusKey !== 'belum_daftar';
+            const alreadyRegistered = statusKey === 'menunggu' || statusKey === 'diterima' || statusKey === 'ditolak';
 
             const limitReached = u.jenis === 'Lembaga'
                 ? (usage.lembagaCount >= usage.maxLembaga)
@@ -94,7 +94,11 @@
                     </button>
                 `;
             } else {
+                const cancelledNotice = statusKey === 'dibatalkan'
+                    ? `<div class="alert alert-info" style="margin-bottom:12px;"><span>Pendaftaran sebelumnya telah dibatalkan. Anda dapat mengajukan pendaftaran ulang.</span></div>`
+                    : '';
                 actionAreaHtml = `
+                    ${cancelledNotice}
                     <p style="margin:0 0 14px;font-size:0.85rem;color:var(--text-secondary);">
                         Pastikan alasan bergabung diisi dengan jelas. Pendaftaran yang dikirim berstatus <strong>Menunggu</strong> hingga diverifikasi pengurus.
                     </p>
